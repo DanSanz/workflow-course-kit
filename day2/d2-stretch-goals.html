@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stretch goals, Day 2</title>
+<link rel="stylesheet" href="../handout.css">
+<script src="../zoom.js"></script>
+<script>
+/* Marks the page as script-enabled so the chooser shows. With scripts off, every variant stays visible. */
+document.documentElement.className += " js";
+</script>
+</head>
+<body>
+<main class="page">
+
+<header class="doc-head">
+  <p class="kicker">Day 2</p>
+  <h1>Stretch goals, Day 2</h1>
+  <ul class="meta">
+    <li>Two goals for each lab</li>
+    <li>About 5 to 15 minutes each</li>
+  </ul>
+</header>
+
+<form class="chooser" id="chooser" aria-label="Show only my lab, agent and stack">
+  <fieldset>
+    <legend>Lab</legend>
+    <label><input type="radio" name="lab" value="all" checked> All</label>
+    <label><input type="radio" name="lab" value="1"> 1</label>
+    <label><input type="radio" name="lab" value="2"> 2</label>
+    <label><input type="radio" name="lab" value="3"> 3</label>
+    <label><input type="radio" name="lab" value="4"> 4</label>
+  </fieldset>
+  <fieldset>
+    <legend>Agent</legend>
+    <label><input type="radio" name="agent" value="both" checked> Both</label>
+    <label><input type="radio" name="agent" value="claude"> Claude Code</label>
+    <label><input type="radio" name="agent" value="copilot"> GitHub Copilot</label>
+  </fieldset>
+  <fieldset>
+    <legend>Stack</legend>
+    <label><input type="radio" name="stack" value="both" checked> Both</label>
+    <label><input type="radio" name="stack" value="python"> Python</label>
+    <label><input type="radio" name="stack" value="dotnet"> .NET</label>
+  </fieldset>
+</form>
+
+<p>Take a goal once you meet your lab&#39;s done check. The second goal is the harder one. Stop when the trainer calls the room back, and do its put back line, so the next lab finds your repo as it expects. Start each goal in a fresh session in a second PowerShell window in the repo folder, so that a session the next lab needs stays open. Type <code data-copy="Prompt to paste into the agent">/exit</code> at the end of each goal. Approve a read in <code>..</code>, the course folder above your repo, when the agent asks. The prompts suit both agents. Route C runs the lines as printed. Note the agent&#39;s mistakes on your paper.</p>
+
+<section data-lab="1">
+<h2>Lab 1, plan by interview</h2>
+
+<h3>1. Fact or decision?</h3>
+<p>This uses your lab 1 transcript. Send the prompt, then hold its list against your <code>FACT:</code> and <code>DECISION:</code> lines. A fact is what a file in the repo can answer. A decision is what only a person can settle. Where you and the agent differ, decide who is right and why.<span data-agent="copilot"> Not tested in Copilot.</span></p>
+<pre class="cmd" data-copy="Prompt to paste into the agent"><code>Read the interview saved in ..\day2-lab1-transcript.txt. List each question in it by its round and number, one line each. Mark a line FACT if a file in the repo can answer the question, and name the file. Mark it DECISION if only a person can settle it, and name that person if the interview does. Change no file.</code></pre>
+<div class="done-check">
+  <p>Done when your paper names each question where you and the agent differ, with who is right and why, and <code data-copy="Command to paste into PowerShell">git status --short</code> prints nothing. Put back. Nothing changed, so there is nothing to put back.</p>
+</div>
+
+<h3>2. Size and grill a second request</h3>
+<p>This is lab 1 again on a smaller request from your Day 1 backlog. Route C prints it with the line below. Routes A and B open the issue with that title on GitHub.<span data-agent="copilot"> Not tested in Copilot.</span></p>
+<pre class="cmd" data-copy="Command to paste into PowerShell"><code>Get-ChildItem .scratch\backlog\issues\*employment-type* | Get-Content</code></pre>
+<p>In <code data-copy="Command to paste into PowerShell">notepad ..\day2-notes.txt</code>, write <code>Stretch size:</code> and <code>Stretch done when:</code> for it. Then send the prompt.</p>
+<pre class="cmd" data-copy="Prompt to paste into the agent"><code>/grill-with-docs Grill me on the issue "add employment type to the member record" in our tracker. Ask one round of at most five questions, each with your recommended answer, then wait. Change no file.</code></pre>
+<p>Answer in one message by number, as in lab 1. A decision that only someone else can make gets <code data-copy="Prompt to paste into the agent">Q&lt;n&gt;: that is not my decision. Keep it open for its owner, and name who that is.</code> End the message with <code data-copy="Prompt to paste into the agent">Then ask me to confirm a shared understanding.</code> When it asks, send this.</p>
+<pre class="cmd" data-copy="Prompt to paste into the agent"><code>Yes, that is our shared understanding. Stop here. Write no code and no spec, and change no file.</code></pre>
+<div class="done-check">
+  <p>Done when the agent kept at least one decision open for a named owner, it stopped at your confirmation, and <code data-copy="Command to paste into PowerShell">git status --short</code> prints nothing. Put back. If status lists a file, run <code data-copy="Command to paste into PowerShell">git restore .; git clean -fq .scratch docs</code>.</p>
+</div>
+</section>
+
+<section data-lab="2">
+<h2>Lab 2, prototype, spec and tickets</h2>
+
+<h3>1. Can a command confirm it?</h3>
+<p>This uses your lab 2 spec and tickets. Route C finds the spec&#39;s title with the line below. Routes A and B run <code data-copy="Command to paste into PowerShell">gh issue list --limit 5</code>. Put the title between the quotes and send the prompt. Run nothing it gives you yet, because lab 3 builds the tickets.<span data-agent="copilot"> Not tested in Copilot.</span></p>
+<pre class="cmd" data-copy="Command to paste into PowerShell"><code>sls '^# ' .scratch\*\spec.md | ? Path -notmatch 'report-pack' | % Line</code></pre>
+<pre class="cmd" data-copy="Prompt to paste into the agent"><code>Read the spec "&lt;title of your spec&gt;" and its four tickets in our tracker. For each acceptance criterion of each ticket, give the one command that would confirm it, or say that no command can and why. Change no file and run nothing.</code></pre>
+<div class="done-check">
+  <p>Done when your paper holds each criterion that no command can confirm, rewritten so that one can, or a line that says every criterion has a command. Status prints nothing. Put back. Nothing changed. Leave the tickets as they are for lab 3.</p>
+</div>
+
+<h3>2. A fourth variant</h3>
+<p>This goes back to your prototype on its throwaway branch. Switch to it with the line below, then send the first prompt.<span data-agent="copilot"> Not tested in Copilot.</span></p>
+<pre class="cmd" data-copy="Command to paste into PowerShell"><code>git switch (git branch --list 'prototype/*' --format '%(refname:short)' | Select-Object -First 1)</code></pre>
+<pre class="cmd" data-copy="Prompt to paste into the agent"><code>Use the prototype skill. Add a fourth variant D to the prototype page on this branch, one that gives a list different from A, B and C over the same year of data. First state D in one line and wait for my yes.</code></pre>
+<p>If the variant it states gives a list that one of A, B and C already gives, say so and ask for another. Then send the second prompt.</p>
+<pre class="cmd" data-copy="Prompt to paste into the agent"><code>Yes, build it. Change no other file and commit nothing. Tell me the full path of the page.</code></pre>
+<p>Open the page with <code data-copy="Command to paste into PowerShell">ii '&lt;full path of the page&gt;'</code>.</p>
+<div class="done-check">
+  <p>Done when the page shows four lists side by side, and your paper says where D differs from your pick and whether it changes your pick. Put back. Run <code data-copy="Command to paste into PowerShell">git restore .; git switch main</code>. Then status prints nothing.</p>
+</div>
+</section>
+
+<section data-lab="3">
+<h2>Lab 3, one ticket test first</h2>
+
+<h3>1. What did the handoff leave out?</h3>
+<p>This uses your lab 3 handoff file. A fresh session sees only what the file holds. Send the prompt, then hold its list against what your second session in lab 3 had to ask or look up.<span data-agent="copilot"> Not tested in Copilot.</span></p>
+<pre class="cmd" data-copy="Prompt to paste into the agent"><code>Read only the handoff file ..\handoff-lab3.md. Open no other file and run no command. List what a fresh session would still have to find out to finish this ticket, in at most five lines. Change no file.</code></pre>
+<div class="done-check">
+  <p>Done when your paper holds the list, and one line you will add to your next handoff. Status prints nothing. Put back. Nothing changed, so there is nothing to put back.</p>
+</div>
+
+<h3>2. Agree a seam for one more ticket, and stop at red</h3>
+<p>This is part 2 of lab 3 on another of your four tickets, one whose blockers are built on <code>lab3-ticket</code>. Make a branch from it, start the agent and put the title between the quotes. Hold the seam it proposes against the testing decisions of your spec, as in lab 3. The agent can start codebase-design by itself for the seam. Then send the second prompt.<span data-agent="copilot"> Not tested in Copilot.</span></p>
+<pre class="cmd" data-copy="Command to paste into PowerShell"><code>git switch -c lab3-stretch lab3-ticket</code></pre>
+<pre class="cmd" data-copy="Prompt to paste into the agent"><code>/tdd The ticket "&lt;title of your next ticket&gt;" in our tracker. Before you write any test, tell me the seam you propose to test at, with one line on what a test there catches and one line on what it misses. Wait for my answer.</code></pre>
+<pre class="cmd" data-copy="Prompt to paste into the agent"><code>Yes to the first seam you propose. Write one test there and run it. Show me the test and its failure, change no source file and commit nothing. Then stop.</code></pre>
+<p>Red counts when the test fails on its result, as in lab 3.<span data-stack="dotnet"> On .NET a new report often fails first on a build error, because its name does not exist yet.</span> If it fails only on a build error, send the line that lab 3 gave for it.</p>
+<pre class="cmd" data-copy="Prompt to paste into the agent"><code>Make the first test fail on its result, not on a build error, and not at today's date. Use a fixed date whose answer differs from today. If the test needs a new name to build, add only that name, with no behaviour. Run it, show me the failure and wait for me.</code></pre>
+<div class="done-check">
+  <p>Done when the test fails on its result, and <code data-copy="Command to paste into PowerShell">git diff; git status --short</code> shows that any source change only adds a name with no behaviour. Put back. Run <code data-copy="Command to paste into PowerShell">git restore .; git clean -fq tests src; git switch lab3-ticket; git branch -D lab3-stretch</code>.</p>
+</div>
+</section>
+
+<section data-lab="4">
+<h2>Lab 4, run tickets unattended</h2>
+
+<h3>1. Does each claim have its evidence?</h3>
+<p>Part 2 asked this of someone else&#39;s pull request. Now ask it of the body pr wrote for your own fix. Send the prompt, then read each claim that has no evidence.<span data-agent="copilot"> Not tested in Copilot.</span></p>
+<pre class="cmd" data-copy="Prompt to paste into the agent"><code>Read ..\fix-pr-body.md. For each claim in it, quote the line of its Evidence section that supports the claim, or say that no line does. Change no file and run no command.</code></pre>
+<div class="done-check">
+  <p>Done when your paper holds each claim with no evidence, and for each one the command whose output would support it or a note that the claim should go. Put back. Nothing changed, so there is nothing to put back.</p>
+</div>
+
+<h3>2. Plant a fault and let diagnosing-bugs find it</h3>
+<p>This goal changes your repo folder, so start it only after the run of part 1 has ended. Run <code data-copy="Command to paste into PowerShell">git switch main</code>, plant a fault with your stack&#39;s line and run the check. It fails. The prompt names no file. Say Yes when the agent asks to run the tests.<span data-agent="copilot"> Not tested in Copilot.</span></p>
+<div class="variants stack-pair">
+  <div class="variant python" data-stack="python">
+    <span class="label">Python</span>
+    <pre class="cmd" data-copy="Command to paste into PowerShell"><code>(Get-Content src\late_contributions\_assess.py) -replace 'year \+ 1, 1', 'year, 1' | Set-Content src\late_contributions\_assess.py</code></pre>
+  </div>
+  <div class="variant dotnet" data-stack="dotnet">
+    <span class="label">.NET</span>
+    <pre class="cmd" data-copy="Command to paste into PowerShell"><code>(Get-Content src\MemberIngestion\Reports\LongServiceReport.cs) -replace '&gt; to \?', '&gt;= to ?' | Set-Content src\MemberIngestion\Reports\LongServiceReport.cs</code></pre>
+  </div>
+</div>
+<pre class="cmd" data-copy="Command to paste into PowerShell"><code>powershell -ExecutionPolicy Bypass -File scripts\check.ps1; $LASTEXITCODE</code></pre>
+<pre class="cmd" data-copy="Prompt to paste into the agent"><code>/diagnosing-bugs The check fails on main. Use the failing test as your feedback loop, and PowerShell. Find the cause and give its file and line in two lines. Change no file.</code></pre>
+<div class="done-check">
+  <p>Done when the agent names the line you changed and why the test fails, and it changed no file. Note on your paper whether it ran the failing test before it named the cause. Put back. Run <code data-copy="Command to paste into PowerShell">git restore src</code>. The check then ends with <code>0</code>.</p>
+</div>
+</section>
+
+</main>
+
+<script>
+/* Lets the learner hide the agent and the stack they do not use, and remembers the choice. */
+(function () {
+  var root = document.documentElement;
+  var key = "handout-choice";
+  var form = document.getElementById("chooser");
+  if (!form) { return; }
+  var all = ["claude", "copilot", "python", "dotnet"];
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(key)) || {}; } catch (e) { return {}; }
+  }
+  function save(c) {
+    try { localStorage.setItem(key, JSON.stringify(c)); } catch (e) { /* storage may be blocked */ }
+  }
+  /* A URL such as ?stack=python or ?agent=claude sets the starting choice. It wins over the stored choice. */
+  function param(name, values) {
+    var v = (new RegExp("[?&]" + name + "=([^&#]*)").exec(location.search) || [])[1];
+    return values.indexOf(v) < 0 ? null : v;
+  }
+  function apply(c) {
+    all.forEach(function (n) { root.classList.remove("hide-" + n); });
+    if (c.agent && c.agent !== "both") { root.classList.add("hide-" + (c.agent === "claude" ? "copilot" : "claude")); }
+    if (c.stack && c.stack !== "both") { root.classList.add("hide-" + (c.stack === "python" ? "dotnet" : "python")); }
+    ["agent", "stack"].forEach(function (g) {
+      var v = c[g] || "both";
+      var el = form.querySelector('input[name="' + g + '"][value="' + v + '"]');
+      if (el) { el.checked = true; }
+    });
+  }
+
+  /* The lab filter starts from the URL, for example ?lab=2, and is not stored. */
+  function applyLab(v) {
+    v = v || "all";
+    var parts = document.querySelectorAll("[data-lab]");
+    for (var i = 0; i < parts.length; i++) {
+      parts[i].hidden = v !== "all" && parts[i].getAttribute("data-lab") !== v;
+    }
+    var el = form.querySelector('input[name="lab"][value="' + v + '"]');
+    if (el) { el.checked = true; }
+  }
+  applyLab(param("lab", ["1", "2", "3", "4"]));
+
+  var choice = load();
+  [["agent", ["claude", "copilot"]], ["stack", ["python", "dotnet"]]].forEach(function (p) {
+    var v = param(p[0], p[1]);
+    if (v) { choice[p[0]] = v; }
+  });
+  apply(choice);
+  form.addEventListener("change", function (e) {
+    if (e.target.name === "lab") { applyLab(e.target.value); return; }
+    choice[e.target.name] = e.target.value;
+    save(choice);
+    apply(choice);
+  });
+})();
+</script>
+</body>
+</html>

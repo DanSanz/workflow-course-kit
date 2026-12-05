@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 2, prototype, spec and tickets</title>
+<link rel="stylesheet" href="../handout.css">
+<script src="../zoom.js"></script>
+<script>
+/* Marks the page as script-enabled so the chooser shows. With scripts off, every variant stays visible. */
+document.documentElement.className += " js";
+</script>
+</head>
+<body>
+<main class="page">
+
+<header class="doc-head">
+  <p class="kicker">Day 2</p>
+  <h1>Lab 2, prototype, spec and tickets</h1>
+  <ul class="meta">
+    <li>Length 54 minutes</li>
+  </ul>
+</header>
+
+<div class="done-check">
+  <p class="step-title">Why this lab, and what you end with</p>
+  <p>Some questions cannot be settled by talking, so a throwaway prototype runs three variants of the rule over a year of data, and you pick one by what the lists show. What you agreed in lab 1 lives only in your session, so to-spec writes it down as a spec on your tracker from that same session. to-tickets then cuts the spec into tickets that each fit one session, each with criteria a command can confirm and the tickets that block it.</p>
+  <p>You end with the prototype on a <code>prototype/</code> branch with your pick in its commit, and a spec and four tickets on your tracker.</p>
+</div>
+
+<form class="chooser" id="chooser" aria-label="Show only my agent and stack">
+  <fieldset>
+    <legend>Agent</legend>
+    <label><input type="radio" name="agent" value="both" checked> Both</label>
+    <label><input type="radio" name="agent" value="claude"> Claude Code</label>
+    <label><input type="radio" name="agent" value="copilot"> GitHub Copilot</label>
+  </fieldset>
+  <fieldset>
+    <legend>Stack</legend>
+    <label><input type="radio" name="stack" value="both" checked> Both</label>
+    <label><input type="radio" name="stack" value="python"> Python</label>
+    <label><input type="radio" name="stack" value="dotnet"> .NET</label>
+  </fieldset>
+</form>
+
+<h2>Goal</h2>
+<p>Pick one of three variants of the rule over a year of data, then write a spec and four tickets for an agent.</p>
+
+<h2>Before you start</h2>
+<ul>
+  <li>Paths in this guide are relative to the root of your repo. Your kit sits beside it in <code>..\kit</code>, as on Day 1. Is your kit somewhere else? Change <code>..\kit</code> to its path.</li>
+  <li>Your repo on a clean <code>main</code>, with the lab 1 session still open. No Copilot line has been tested.</li>
+  <li>Session closed? In the repo folder run<span data-agent="claude"> <code data-copy="Command to paste into PowerShell">claude --continue</code></span><span data-agent="copilot"> <code data-copy="Command to paste into PowerShell">copilot --continue</code></span>. If that fails, start the agent and send this fallback.
+    <pre class="cmd" data-copy="Prompt to paste into the agent"><code>Read my saved interview in ..\day2-lab1-transcript.txt and GLOSSARY.md. Carry on from the shared understanding at its end. Change no file and wait for my next prompt.</code></pre>
+    <p class="note">It sums up the interview and waits. Check it against your transcript.</p>
+  </li>
+</ul>
+
+<h2>Steps</h2>
+
+<h3 class="print-hide">Part 1, the prototype, 22 minutes</h3>
+<ol class="steps">
+
+  <li>
+    <p class="step-title"><span class="print-only">Part 1, 22 minutes. </span>Ask for a prototype of three variants of the rule, named A, B and C.</p>
+    <p>A page that runs three variants over a year of data shows what talk cannot.<span data-stack="python"> If you confirmed a rule at the gate, add <code data-copy="Prompt to paste into the agent">Make the rule I confirmed variant A.</code></span></p>
+    <div class="variants stack-pair">
+      <div class="variant python" data-stack="python">
+        <span class="label">Python</span>
+        <pre class="cmd" data-copy="Prompt to paste into the agent"><code>Use the prototype skill. Build one page in the repo, beside the code it is about, that runs three variants A, B and C of the undecided rule from our interview over tests/fixtures/year/contributions_2025-11_to_2026-10.txt at the run date 30/11/2026. Choose variants that give three different lists, and show the lists side by side. First state each variant in one line and wait for my yes.</code></pre>
+      </div>
+      <div class="variant dotnet" data-stack="dotnet">
+        <span class="label">.NET</span>
+        <pre class="cmd" data-copy="Prompt to paste into the agent"><code>Use the prototype skill. Build one page in the repo, beside the code it is about, that replays tests/fixtures/year/ with each file loaded on the day after its file date, and asks three variants on every day from 03/12/2025 to 30/11/2026, side by side. A: a member is listed when their last file is not the employer's latest file. B: when it is neither of the employer's two latest files. C: when it is more than 45 days since they were last received, on the latest file or not. Show the member reference and the days since last received. Tell me the page's full path.</code></pre>
+      </div>
+    </div>
+    <p class="note"><span data-stack="python">Python: it states three variants and waits. </span><span data-stack="dotnet">.NET: in a minute or two it gives the page&#39;s full path.</span></p>
+  </li>
+
+  <li>
+    <p class="step-title">Open the page and check that the three lists differ.</p>
+    <p><span data-stack="python">Python: first send <code data-copy="Prompt to paste into the agent">Yes, build them. Tell me the full path of the page.</code> </span>Then open the page.</p>
+    <pre class="cmd" data-copy="Command to paste into PowerShell"><code>ii '&lt;full path of the page&gt;'</code></pre>
+    <p class="note">Your browser shows three lists side by side. Where they differ is what you pick.</p>
+  </li>
+
+  <li>
+    <p class="step-title">If two lists are the same, ask for another variant.</p>
+    <p>This also holds when its plan says two will match. Put in their letters and send this.</p>
+    <pre class="cmd" data-copy="Prompt to paste into the agent"><code>Variants &lt;letter&gt; and &lt;other letter&gt; give the same list over the year. Put another variant in place of &lt;other letter&gt;, one that gives a different list, then build all three. Tell me the full path of the page.</code></pre>
+    <p class="note">It names the new variant and builds the page again. Reload it and compare.</p>
+  </li>
+
+  <li>
+    <p class="step-title">Pick one by telling the agent which and why, then keep the prototype on a throwaway git branch.</p>
+    <p>If you named an owner at the gate, add <code data-copy="Prompt to paste into the agent">The owner of the rule has not confirmed this pick.</code></p>
+    <pre class="cmd" data-copy="Prompt to paste into the agent"><code>I pick &lt;letter&gt;, because &lt;your reason&gt;. Commit the prototype on a throwaway git branch whose name starts with prototype/, out of main, then switch back to main. Change no source file on main.</code></pre>
+    <p class="note">It commits only the page on a new <code>prototype/</code> branch and switches back to a clean <code>main</code>.</p>
+  </li>
+
+</ol>
+
+<h3 class="print-hide">Part 2, to-spec, 12 minutes</h3>
+<ol class="steps">
+
+  <li>
+    <p class="step-title"><span class="print-only">Part 2, 12 minutes. </span>Run to-spec in the same session, at the start of the input.</p>
+    <p>Its last sentence asks for lab 3&#39;s seam. Routes A and B get an issue, route C a file in <code>.scratch</code>.</p>
+    <div class="variants stack-pair">
+      <div class="variant python" data-stack="python">
+        <span class="label">Python</span>
+        <pre class="cmd" data-copy="Prompt to paste into the agent"><code>/to-spec Write the spec from our interview and the variant I picked. The ageing list must take the run date, so that a test can set the day the lists are worked out for, and the testing decisions must say so.</code></pre>
+      </div>
+      <div class="variant dotnet" data-stack="dotnet">
+        <span class="label">.NET</span>
+        <pre class="cmd" data-copy="Prompt to paste into the agent"><code>/to-spec Write the spec from our interview and the variant I picked. The file register must take a TimeProvider, so that a test can set the day a file is received, and the testing decisions must say so.</code></pre>
+      </div>
+    </div>
+    <p class="note">It may propose where to test and wait, or write the spec first. If it writes first, send <code data-copy="Prompt to paste into the agent">Before you write, tell me where you would test this feature, and wait for my answer.</code></p>
+  </li>
+
+  <li>
+    <p class="step-title">Agree the seam, then read the spec once.</p>
+    <p>Check that the seam it proposes holds your last sentence. If it asks more than one question, the answer below covers them. This answer also sets the label and the owner&#39;s part. The agent can start codebase-design by itself here, for the seam.</p>
+    <pre class="cmd" data-copy="Prompt to paste into the agent"><code>Use the seam that lets a test set the day. For your other questions, take your recommended answers, but leave the rule&#39;s pick to its owner. Write the spec as ready-for-agent. If the rule was left to its owner, say in the spec that the owner has not confirmed the pick, and that only the ticket that builds the rule waits for that.</code></pre>
+    <p class="note">Read the spec it names for your answer at the gate, your pick and what is out of scope.</p>
+  </li>
+
+</ol>
+
+<h3 class="print-hide">Part 3, to-tickets, 20 minutes</h3>
+<ol class="steps">
+
+  <li>
+    <p class="step-title"><span class="print-only">Part 3, 20 minutes. </span>Run to-tickets and ask for four, with the seam first.</p>
+    <p>Lab 3 builds ticket 01 test first, so it must stand alone.</p>
+    <pre class="cmd" data-copy="Prompt to paste into the agent"><code>/to-tickets Break the spec into four tickets. Ticket 01 adds only the seam from the testing decisions that lets a test set the date, and no other ticket blocks it. Give each ticket acceptance criteria that a command can confirm.</code></pre>
+    <p class="note">It shows four tickets, each with its blockers and checks, and asks before it writes.</p>
+  </li>
+
+  <li>
+    <p class="step-title">Test each criterion, then publish and commit.</p>
+    <p>Could a command confirm each criterion? If not, send <code data-copy="Prompt to paste into the agent">Reword each acceptance criterion that no command could confirm, so that a command such as scripts\check.ps1 confirms it. Then show me the four tickets again.</code> Then send this, and add <code data-copy="Prompt to paste into the agent">A ticket that builds the rule waits for the owner and says so.</code> if the rule has an owner.</p>
+    <pre class="cmd" data-copy="Prompt to paste into the agent"><code>Yes, the granularity and the blocking edges are right. Publish the four tickets.</code></pre>
+    <p class="note">It writes four tickets. One that waits for the owner may carry <code>needs-info</code>.</p>
+    <p>Type <code data-copy="Prompt to paste into the agent">/exit</code>, then commit in PowerShell.</p>
+    <pre class="cmd" data-copy="Command to paste into PowerShell"><code>git add -A; git commit -m "Add the spec and four tickets from lab 2"</code></pre>
+    <p class="note">One commit on <code>main</code>. Routes A and B may have nothing to commit.</p>
+  </li>
+
+</ol>
+
+<h2>The artefact you leave in the repo</h2>
+<ul>
+  <li>A prototype page of three rule variants on a <code>prototype/</code> branch, with your pick in its commit.</li>
+  <li>A spec and four tickets on your tracker, each with acceptance criteria and blockers.</li>
+</ul>
+
+<h2>Done check</h2>
+<div class="done-check">
+  <p>Everyone runs the first command. Route C runs the next two, and routes A and B run <code data-copy="Command to paste into PowerShell">gh issue list --limit 5</code> instead.</p>
+  <pre class="cmd" data-copy="Command to paste into PowerShell"><code>git status --short; git log --oneline --stat --branches='prototype/*' --not main</code></pre>
+  <pre class="cmd" data-copy="Command to paste into PowerShell"><code>sls '^# |^\W*Blocked by' .scratch\*\spec.md, .scratch\*\issues\*.md -Context 0,2 | ? Path -notmatch 'backlog|report-pack' | % { $_.Line; $_.Context.PostContext -ne '' }</code></pre>
+  <pre class="cmd" data-copy="Command to paste into PowerShell"><code>sls '\[ \]' .scratch\*\issues\*.md | ? Path -notmatch 'backlog|report-pack' | group Filename -NoElement</code></pre>
+  <p class="note">No changed file and one commit of one page. Then the spec and four tickets, with blockers and criteria counts.<span class="print-only"> Finished early? Stretch goals: <a href="d2-stretch-goals.html">d2-stretch-goals.html</a>.</span></p>
+</div>
+
+<h2>If you are stuck</h2>
+<div class="stuck">
+  <ul>
+    <li>The page is not in the repo? Send <code data-copy="Prompt to paste into the agent">Use the prototype skill, and put the page in the repo beside the code it is about. Tell me the full path of the page.</code></li>
+    <li>Filing on GitHub fails on a long body? Send <code data-copy="Prompt to paste into the agent">Write the body to a file and pass it with --body-file.</code> No blocking links? A <code>gh</code> older than 2.94 writes the blockers in each body, which is fine.</li>
+  </ul>
+</div>
+
+<div class="done-check">
+  <p class="step-title">Debrief</p>
+  <p>Answer these together as a room.</p>
+  <ul>
+    <li>Which rule in your own systems has been argued about in meetings, where a run over a year of real data would have settled it?</li>
+    <li>Where would the spec and the tickets go for your team, as work items in Azure DevOps, as issues in Jira or as files in the repo?</li>
+    <li>Could a BA or a tester in your team word each acceptance criterion so that a command confirms it?</li>
+    <li>Would one of your team's usual tickets fit in one agent session, or would it need to be cut first?</li>
+  </ul>
+</div>
+
+<div class="done-check print-hide">
+  <p class="step-title">Finished early? Take a stretch goal.</p>
+  <p>The sheet <a id="stretch-link" href="d2-stretch-goals.html?lab=2">d2-stretch-goals.html</a> opens at the stretch goals for lab 2.</p>
+</div>
+
+</main>
+
+<script>
+/* Lets the learner hide the agent and the stack they do not use, and remembers the choice. */
+(function () {
+  var root = document.documentElement;
+  var key = "handout-choice";
+  var form = document.getElementById("chooser");
+  if (!form) { return; }
+  var all = ["claude", "copilot", "python", "dotnet"];
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(key)) || {}; } catch (e) { return {}; }
+  }
+  function save(c) {
+    try { localStorage.setItem(key, JSON.stringify(c)); } catch (e) { /* storage may be blocked */ }
+  }
+  /* A URL such as ?stack=python or ?agent=claude sets the starting choice. It wins over the stored choice. */
+  function param(name, values) {
+    var v = (new RegExp("[?&]" + name + "=([^&#]*)").exec(location.search) || [])[1];
+    return values.indexOf(v) < 0 ? null : v;
+  }
+  /* The stretch goals link carries the lab and the agent and stack the learner chose. */
+  function link(c) {
+    var a = document.getElementById("stretch-link");
+    if (!a) { return; }
+    var href = a.getAttribute("href").split("&")[0];
+    ["agent", "stack"].forEach(function (g) {
+      if (c[g] && c[g] !== "both") { href += "&" + g + "=" + c[g]; }
+    });
+    a.setAttribute("href", href);
+  }
+  function apply(c) {
+    all.forEach(function (n) { root.classList.remove("hide-" + n); });
+    if (c.agent && c.agent !== "both") { root.classList.add("hide-" + (c.agent === "claude" ? "copilot" : "claude")); }
+    if (c.stack && c.stack !== "both") { root.classList.add("hide-" + (c.stack === "python" ? "dotnet" : "python")); }
+    ["agent", "stack"].forEach(function (g) {
+      var v = c[g] || "both";
+      var el = form.querySelector('input[name="' + g + '"][value="' + v + '"]');
+      if (el) { el.checked = true; }
+    });
+    link(c);
+  }
+
+  var choice = load();
+  [["agent", ["claude", "copilot"]], ["stack", ["python", "dotnet"]]].forEach(function (p) {
+    var v = param(p[0], p[1]);
+    if (v) { choice[p[0]] = v; }
+  });
+  apply(choice);
+  form.addEventListener("change", function (e) {
+    choice[e.target.name] = e.target.value;
+    save(choice);
+    apply(choice);
+  });
+})();
+</script>
+</body>
+</html>

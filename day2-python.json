@@ -1,0 +1,67 @@
+{
+    "stack": "python",
+    "day": 2,
+    "issues": [
+        {
+            "id": "CP-16",
+            "kind": "request",
+            "title": "Employers who pay part of what is due are never chased",
+            "labels": [],
+            "body": "Some employers pay part of what is due on time and never pay the rest. They never show on the late list, so nobody chases them. Put them on the late list and the arrears list, with what they still owe and how long it has been owed.\n\nSam, Finance Ops"
+        },
+        {
+            "id": "CP-RP-00",
+            "kind": "spec",
+            "feature": "report-pack",
+            "title": "Report pack that can be sent on as it is",
+            "labels": [
+                "ready-for-agent"
+            ],
+            "body": "## Problem Statement\n\nEmployer Relations and Finance Ops send four of our reports on to employers and to colleagues. Today each one needs work by hand first.\n\n- A cell of the CSV text that starts with `=`, `+`, `-` or `@` is run as a formula when the file is opened in a spreadsheet.\n- The variance report does not say how many employers it lists or what their variances add up to.\n- The report of rows that could not be read comes in file order and does not say how many rows it holds.\n- The joiners report stops with an error when one member has a date joined that cannot be read.\n\n## Solution\n\nFour small changes, one for each report. After them each report can be sent on as it is.\n\n- The CSV text is safe to open in a spreadsheet.\n- The title of the variance report gives the number of employers and the net variance.\n- The report of rows that could not be read is sorted, and its title starts with the count.\n- The joiners report leaves out a member whose date joined cannot be read, and its title says how many it left out.\n\n## User Stories\n\n1. As a Finance Ops analyst, I want a CSV cell that starts with `=`, `+` or `@` to open as text, so that a value from an employer file cannot run as a formula on my machine.\n2. As a Finance Ops analyst, I want a negative amount to stay a number in the CSV text, so that I can still add up a column of variances.\n3. As a Finance Ops analyst, I want the title of the variance report to give the number of employers listed, so that I can quote it without counting rows.\n4. As a Finance Ops analyst, I want the title of the variance report to give the net variance, so that I can see at once whether the period is over or under.\n5. As a Finance Ops analyst, I want the rows that could not be read sorted by employer, payroll and period, so that I can send each employer its own block.\n6. As a Finance Ops analyst, I want the title of that report to start with the number of rows, so that I can see the size of the problem before I open it.\n7. As an Employer Relations officer, I want the joiners report to carry on when one member has a date joined that cannot be read, so that one bad row does not hold up every welcome pack.\n8. As an Employer Relations officer, I want the joiners report to say how many members it left out, so that I know to ask the employer about them.\n9. As a developer, I want each change to leave the tests of today passing unchanged, so that the four changes can be reviewed and merged one at a time.\n\n## Implementation Decisions\n\n- There are four tickets, one for each report builder. No ticket blocks another.\n- Each ticket changes one report builder and the tests of that builder, and nothing else.\n- `to_csv_text` puts an apostrophe in front of a cell that starts with `=`, `+` or `@`, and in front of a cell that starts with `-` and is not a number. A number may hold commas between thousands, as the `money` formatter writes them. The header row follows the same rule. `to_text_table` does not change.\n- The title of `variance_report` reads `Contribution variances for <period>: <n> employers, net variance <amount>`. The amount is written as the Variance column writes an amount.\n- The title of `feed_errors_report` reads `<n> rows that could not be read: <file id>`. The rows are in order of employer, payroll and period.\n- `joiners_report` leaves out a member whose date joined is not a DD/MM/YYYY date. The title then ends with `, <n> left out`.\n- No report gains a column. No job changes. No new package is needed.\n\n## Testing Decisions\n\n- A good test calls a report builder with data held in memory and checks the report it returns: the title, the columns or the rows. It does not look inside the builder.\n- Each ticket tests its own report builder, in the tests that builder has today.\n- Each boundary gets a test on each side of it. Examples are a count of one and a count of two, and a cell that starts with `-` and is a number and one that is not.\n- Prior art is the unit tests of each report builder.\n- No existing test changes.\n\n## Out of Scope\n\n- The ingest summary report, the late payers report and the arrears report.\n- Any change to the jobs, the feed reader or the stores.\n- Sending or exporting a report.\n\n## Further Notes\n\n- The four tickets can be built in any order and at the same time."
+        },
+        {
+            "id": "CP-RP-01",
+            "kind": "ticket",
+            "feature": "report-pack",
+            "title": "CSV text is safe to open in a spreadsheet",
+            "labels": [
+                "ready-for-agent",
+                "report-pack"
+            ],
+            "body": "## What to build\n\nFinance Ops open our CSV text in a spreadsheet. A cell that starts with `=`, `+`, `-` or `@` is run as a formula there. `to_csv_text` writes such a cell with an apostrophe in front, so that the spreadsheet shows it as text. A negative number stays a number.\n\nThe tests go with the tests that `to_csv_text` has today.\n\n## Acceptance criteria\n\n- [ ] A cell that starts with `=`, `+` or `@` is written with an apostrophe in front. The cell `=1+1` is written as `'=1+1`.\n- [ ] A cell that starts with `-` and is not a number is written with an apostrophe in front. The cell `-cmd` is written as `'-cmd`.\n- [ ] A cell that starts with `-` and is a number gets no apostrophe. `-500.00` and `-1,250.00` are numbers.\n- [ ] When the CSV rules also put a cell in quotes, the apostrophe is inside the quotes. The cell `=SUM(A1,B1)` is written as `\"'=SUM(A1,B1)\"`.\n- [ ] The header row follows the same rule.\n- [ ] Every other cell is written as it is today.\n- [ ] `to_text_table` gives the same text as today.\n- [ ] Every test that exists today passes unchanged.\n\n## Blocked by\n\nNone (can start immediately)"
+        },
+        {
+            "id": "CP-RP-02",
+            "kind": "ticket",
+            "feature": "report-pack",
+            "title": "Variance report title gives the count and the net variance",
+            "labels": [
+                "ready-for-agent",
+                "report-pack"
+            ],
+            "body": "## What to build\n\nFinance Ops quote two figures from the variance report: how many employers it lists and what their variances add up to. Today they count the rows and add up the column by hand. The title of the report from `variance_report` gives both figures.\n\nThe tests go with the tests that `variance_report` has today.\n\n## Acceptance criteria\n\n- [ ] The title reads `Contribution variances for <period>: <n> employers, net variance <amount>`.\n- [ ] For the period 2026-09 and two rows with the variances -500.00 and 150.00, the title is `Contribution variances for 2026-09: 2 employers, net variance -350.00`.\n- [ ] `<n>` is the number of rows in the report. A balanced row is in neither the report nor the count.\n- [ ] With one row the title says `1 employer`.\n- [ ] `<amount>` is the sum of the variances of the rows in the report. It is written as the Variance column writes an amount, for example `-1,250.00`.\n- [ ] A row with no variance counts as an employer and adds nothing to the net variance.\n- [ ] With no rows the title ends with `0 employers, net variance 0.00`.\n- [ ] The columns and the rows do not change.\n- [ ] Every test that exists today passes unchanged.\n\n## Blocked by\n\nNone (can start immediately)"
+        },
+        {
+            "id": "CP-RP-03",
+            "kind": "ticket",
+            "feature": "report-pack",
+            "title": "Unreadable rows report is sorted and its title gives the count",
+            "labels": [
+                "ready-for-agent",
+                "report-pack"
+            ],
+            "body": "## What to build\n\nFinance Ops send each employer the rows of its contribution file that could not be read. The report from `feed_errors_report` lists them in file order and does not say how many there are. The report is sorted, and its title starts with the number of rows.\n\nThe tests go with the tests that `feed_errors_report` has today.\n\n## Acceptance criteria\n\n- [ ] The rows are in order of employer, then payroll, then period, whatever order the errors arrive in.\n- [ ] The title reads `<n> rows that could not be read: <file id>`. For three rows of the file `SYNTH-F` it is `3 rows that could not be read: SYNTH-F`.\n- [ ] With one row the title reads `1 row that could not be read: <file id>`.\n- [ ] With no rows the title reads `0 rows that could not be read: <file id>`.\n- [ ] The title still ends with the file id.\n- [ ] The columns do not change, and no row is added or dropped.\n- [ ] Every test that exists today passes unchanged.\n\n## Blocked by\n\nNone (can start immediately)"
+        },
+        {
+            "id": "CP-RP-04",
+            "kind": "ticket",
+            "feature": "report-pack",
+            "title": "Joiners report leaves out a member whose date joined cannot be read",
+            "labels": [
+                "ready-for-agent",
+                "report-pack"
+            ],
+            "body": "## What to build\n\nThe report from `joiners_report` stops with an error when one member of the employer has a date joined that is not a DD/MM/YYYY date. Employer Relations then get no report at all. The report leaves that member out, lists the others and says in its title how many it left out.\n\nThe tests go with the tests that `joiners_report` has today.\n\n## Acceptance criteria\n\n- [ ] A member of the employer whose date joined is not a DD/MM/YYYY date is left out of the rows. The report raises no error.\n- [ ] When members are left out, the title ends with the count. With two left out for `E90001` it is `New starters for E90001, 2 left out`.\n- [ ] With one left out the title is `New starters for E90001, 1 left out`.\n- [ ] When no member is left out, the title is `New starters for E90001`, as it is today.\n- [ ] A member of another employer is never counted.\n- [ ] The other rows and their order do not change.\n- [ ] Every test that exists today passes unchanged.\n\n## Blocked by\n\nNone (can start immediately)"
+        }
+    ]
+}

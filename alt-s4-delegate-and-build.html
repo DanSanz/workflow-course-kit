@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alternatives card: Delegate the build</title>
+<link rel="stylesheet" href="handout.css">
+<script src="zoom.js"></script>
+</head>
+<body>
+<main class="page">
+
+<header class="doc-head">
+  <p class="kicker">Alternatives card</p>
+  <h1>Delegate the build</h1>
+  <ul class="meta">
+    <li>Workflow step: S4</li>
+    <li>Slot: Day 2, at the end of the 15:00 block</li>
+  </ul>
+</header>
+
+<div class="card-grid">
+
+  <section class="wide">
+    <h2>Pocock's way</h2>
+    <p>Pocock sends only ready tickets to an unattended run, and a person reads the results.</p>
+    <ul>
+      <li><strong>Ready tickets only.</strong> The run is implement-spec or a ticket loop script. The label is the authorisation and the tracker is the log.</li>
+      <li><strong>A note with dates.</strong> On 30 Apr 2026 Pocock showed a runner that gives each issue its own sandbox and a branch. On 13 Jul 2026 he called setting up worktrees "brutal". On 18 Nov 2026 he ran implement-spec, with a worktree for each ticket. The sources do not say what he uses now.</li>
+      <li><strong>Your lab.</strong> It had no container. Its limits were the worktree, the list of allowed tools and your machine. They lower the risk and do not remove it.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>What poteto does instead</h2>
+    <p>poteto's agents run in the cloud under a coordinator, and poteto picks the model by the type of task.</p>
+    <ul>
+      <li><strong>Cloud agents.</strong> "mostly all in on cloud agents". poteto, 26 Aug 2026. Each agent has its own computer.</li>
+      <li><strong>A coordinator.</strong> "It doesn't do the work itself. It delegates and orchestrates and manages the work of other sub agents". poteto, 3 Oct 2026.</li>
+      <li><strong>A model by type of task.</strong> A fast model for straightforward work and more reasoning for planning. "make use of different models depending on the type of task". poteto, 27 Sep 2026.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>What Theo does instead</h2>
+    <p>Theo runs each task as a thread in its own worktree and settles the threads like an inbox.</p>
+    <ul>
+      <li><strong>Threads are tasks.</strong> "Threads are tasks. They're to-dos." Theo, 2 Oct 2026. The aim is an empty list at the end of the day.</li>
+      <li><strong>Other harnesses.</strong> In T3 Code, his open source tool, one thread can start sub-agents in other harnesses and on other models. On 29 Oct 2026 he showed one that started four.</li>
+      <li><strong>One default model.</strong> "I do not want people to feel like they need to pick the right model for the right task at all times". Theo, 16 Nov 2026.</li>
+    </ul>
+  </section>
+
+  <section class="wide">
+    <h2>Which target would justify switching</h2>
+    <p>At this step the targets differ on attended sessions or background fleets.</p>
+    <ul>
+      <li><strong>Pocock's way</strong> fits Planned backlog delegation and Risk-tiered platform. Supervised pairing stays with attended sessions.</li>
+      <li><strong>Switch to poteto's way</strong> if your target is Environment-first autonomy. It needs an organisation that can fund a platform team. It brings the highest dependence on a vendor, and many bot identities to govern.</li>
+      <li><strong>Switch to Theo's way</strong> if your target is Evidence-gated agent merge. It needs fast CI, a staged release, a revert in minutes and senior engineers who can sort many results. Home machines and personal subscriptions do not fit company controls.</li>
+      <li><strong>All three</strong> give each agent a workspace of its own, and nobody watches while it works.</li>
+    </ul>
+  </section>
+
+</div>
+
+</main>
+</body>
+</html>

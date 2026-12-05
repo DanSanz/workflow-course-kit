@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skill card: diagnosing-bugs</title>
+<link rel="stylesheet" href="handout.css">
+<script src="zoom.js"></script>
+</head>
+<body>
+<main class="page">
+
+<header class="doc-head">
+  <p class="kicker">Skill card</p>
+  <h1>diagnosing-bugs</h1>
+  <ul class="meta">
+    <li>Learning outcome 5: Build attended and test-first, then run tickets unattended with implement-spec or a ticket loop.</li>
+  </ul>
+</header>
+
+<h2>The pain point</h2>
+<p>The agent guesses at fixes instead of reproducing. Pocock, 7 May 2026, about an agent that accepted a reporter's diagnosis: "I think I want it to actually reproduce itself. It's being a little bit too credulous".</p>
+
+<h2>What the skill does</h2>
+<p>It builds a feedback loop first, such as a failing test or a script, and then a regression test. It adds debug logs tagged <code>[DEBUG-xxxx]</code> and removes them at the end. Pocock, 7 May 2026, when the skill was called diagnose: "create the regression test first, create the feedback loop first, and then fix it within that feedback loop".</p>
+
+<h2>When to skip it</h2>
+<ul>
+  <li>The work is not a bug. The skill is a six phase debugging loop that starts with a feedback loop that goes red.</li>
+</ul>
+
+<h2>Where the course uses it</h2>
+<ul>
+  <li>Day 2, 15:00, lab 4, run tickets unattended, part 3. You fix the bug behind the Day 1 log line. The fix is done when the Day 1 test passes and the check command passes.</li>
+</ul>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alternatives card: Prove the change</title>
+<link rel="stylesheet" href="handout.css">
+<script src="zoom.js"></script>
+</head>
+<body>
+<main class="page">
+
+<header class="doc-head">
+  <p class="kicker">Alternatives card</p>
+  <h1>Prove the change</h1>
+  <ul class="meta">
+    <li>Workflow step: S5</li>
+    <li>Slot: Day 2, in the 15:00 block</li>
+  </ul>
+</header>
+
+<div class="card-grid">
+
+  <section class="wide">
+    <h2>Pocock's way</h2>
+    <p>Pocock asks for before and after evidence in the pull request, and a person reads it.</p>
+    <ul>
+      <li><strong>Evidence in the body.</strong> The pull request body has Evidence and Merge Danger sections, and Evidence holds a Before and an After. They shorten the read, and a person still reads. Tests sit at agreed seams, and an agent reviews.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>What poteto does instead</h2>
+    <p>poteto builds verification into the environment. A skill for each app and a swarm of verifier agents prove the change.</p>
+    <ul>
+      <li><strong>Run it like a user.</strong> By November all three authors have agents run the app. poteto's own part is the skill kept for every app, and the swarm. "the most important skill that you should have in your toolbox when you work with agents is verification". poteto, 26 Aug 2026.</li>
+      <li><strong>A verification skill for each app.</strong> "you don't have a verification skill, you are the verifier". poteto, 26 Aug 2026.</li>
+      <li><strong>A swarm on each pull request.</strong> On full autopilot, verifier agents run the app, fix what they find and repeat until the pull request can land. "it is quite token intensive. You can tune this of course." poteto, 3 Oct 2026.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>What Theo does instead</h2>
+    <p>Theo asks for proof the agent observed, checks the proof, and has the agent babysit the pull request until it is green and approved.</p>
+    <ul>
+      <li><strong>Proof the agent observed.</strong> "evidence that you observed yourself in the session". Theo, 26 Oct 2026. The agent reproduces the failure, applies the fix, watches the same reproduction pass and runs the checks that CI runs.</li>
+      <li><strong>A check of the proof.</strong> "Wait, the video you shared shows this not working. What did you see?" Theo, 24 Aug 2026.</li>
+      <li><strong>Babysit to green.</strong> The agent checks every bot finding and gives a reason when it dismisses one. "looping until the PR is green and everyone's approved". Theo, 11 Aug 2026.</li>
+    </ul>
+  </section>
+
+  <section class="wide">
+    <h2>Which target would justify switching</h2>
+    <p>At this step the targets differ on where verification lives.</p>
+    <ul>
+      <li><strong>Pocock's way</strong> fits the targets Supervised pairing and Planned backlog delegation. It has the lowest cost of the three.</li>
+      <li><strong>Switch to poteto's way</strong> if your target is Environment-first autonomy. It needs an organisation that can fund a platform team. It has the highest cost of the three, and it proves that code is correct, not that it is good.</li>
+      <li><strong>Switch to Theo's way</strong> if your target is Evidence-gated agent merge. It needs fast CI, a staged release, a revert in minutes and senior engineers who can judge evidence. It costs tokens, most of which go to verifying.</li>
+      <li><strong>All three</strong> get evidence by running the change and not by reading it, and have the agent loop on checks before a person is asked.</li>
+    </ul>
+  </section>
+
+</div>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alternatives card: Plan and slice the work</title>
+<link rel="stylesheet" href="handout.css">
+<script src="zoom.js"></script>
+</head>
+<body>
+<main class="page">
+
+<header class="doc-head">
+  <p class="kicker">Alternatives card</p>
+  <h1>Plan and slice the work</h1>
+  <ul class="meta">
+    <li>Workflow step: S3</li>
+    <li>Slot: Day 2, in the 10:45 block</li>
+  </ul>
+</header>
+
+<div class="card-grid">
+
+  <section class="wide">
+    <h2>Pocock's way</h2>
+    <p>Pocock plans by interview and puts the plan on the tracker.</p>
+    <ul>
+      <li><strong>The steps.</strong> An interview to a confirmed understanding, a prototype for what talk cannot settle, then a spec and tickets on the tracker.</li>
+      <li><strong>The plan stays findable.</strong> It lives on the tracker, where a team can find it. The spec is closed once the code exists. The others keep less.</li>
+      <li><strong>The price.</strong> It costs engineer time in planning.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>What poteto does instead</h2>
+    <p>poteto plans through code, with prototypes and several candidates built at once in place of a plan document.</p>
+    <ul>
+      <li><strong>The planning is real.</strong> "The truth is that I do plan, but I do so through code." poteto, 9 Sep 2026.</li>
+      <li><strong>Candidates side by side.</strong> Agents build several candidates in parallel and graft the best part of each into one.</li>
+      <li><strong>Documents go stale.</strong> "docs are just going to go out of date so quickly." poteto, 22 Oct 2026. For a very large project, a planning bot plans the phases in a document.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>What Theo does instead</h2>
+    <p>Theo dictates the goal, has the agent roast it and reads the plan as an HTML page before a new thread builds it.</p>
+    <ul>
+      <li><strong>Not plan mode.</strong> "I do like planning and I want to be clear about something. I do not mean plan mode." Theo, 27 May 2026.</li>
+      <li><strong>A plan as a page.</strong> "Having the model write an HTML file for the plan. It's so much nicer to read." Theo, 27 May 2026.</li>
+      <li><strong>A stop after the plan.</strong> "When you finish the plan, stop and ask for feedback before proceeding." Theo, 13 Jul 2026.</li>
+      <li><strong>Stale plan files should go.</strong> They "go super out of date". Theo, 25 Aug 2026.</li>
+      <li><strong>One pull request, one thing.</strong> Work too big for one becomes stacked pull requests, with a plan for each part. Theo, 18 Jun 2026.</li>
+    </ul>
+  </section>
+
+  <section class="wide">
+    <h2>Which target would justify switching</h2>
+    <p>At this step the targets differ on who turns a request into a plan.</p>
+    <ul>
+      <li><strong>Pocock's way</strong> fits the targets Supervised pairing, Planned backlog delegation and Risk-tiered platform.</li>
+      <li><strong>Switch to poteto's way</strong> if your target is Environment-first autonomy. It needs a funded platform team and product people who can state intent. It costs plans that are not kept, and candidates built at once cost more tokens.</li>
+      <li><strong>Switch to Theo's way</strong> if your target is Evidence-gated agent merge. It needs fast CI, a staged release, a quick revert and senior engineers who judge evidence. It costs a thin paper trail for plans, which live in threads and HTML pages in place of tickets.</li>
+      <li><strong>All three</strong> cut work into small units that can each be reverted. They differ in who makes the cut.</li>
+    </ul>
+  </section>
+
+</div>
+
+</main>
+</body>
+</html>

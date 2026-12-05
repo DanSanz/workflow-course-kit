@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 1, plan by interview</title>
+<link rel="stylesheet" href="../handout.css">
+<script src="../zoom.js"></script>
+<script>
+/* Marks the page as script-enabled so the chooser shows. With scripts off, every variant stays visible. */
+document.documentElement.className += " js";
+</script>
+</head>
+<body>
+<main class="page">
+
+<header class="doc-head">
+  <p class="kicker">Day 2</p>
+  <h1>Lab 1, plan by interview</h1>
+  <ul class="meta">
+    <li>Length 66 minutes</li>
+  </ul>
+</header>
+
+<div class="done-check">
+  <p class="step-title">Why this lab, and what you end with</p>
+  <p>An agent that builds straight from a request builds on its own reading of it, and the decisions made while planning get lost. Here the agent interviews you in rounds, with a recommended answer to each question, and builds nothing until you confirm a shared understanding. It looks up the facts in the repo itself and puts each decision to a person, so you see which questions only the owner of the request can answer.</p>
+  <p>You end with a saved interview that stops at the confirmed understanding, with one fact and one decision marked in it, and a commit that adds the settled terms to <code>GLOSSARY.md</code>.</p>
+</div>
+
+<form class="chooser" id="chooser" aria-label="Show only my agent and stack">
+  <fieldset>
+    <legend>Agent</legend>
+    <label><input type="radio" name="agent" value="both" checked> Both</label>
+    <label><input type="radio" name="agent" value="claude"> Claude Code</label>
+    <label><input type="radio" name="agent" value="copilot"> GitHub Copilot</label>
+  </fieldset>
+  <fieldset>
+    <legend>Stack</legend>
+    <label><input type="radio" name="stack" value="both" checked> Both</label>
+    <label><input type="radio" name="stack" value="python"> Python</label>
+    <label><input type="radio" name="stack" value="dotnet"> .NET</label>
+  </fieldset>
+</form>
+
+<h2>Goal</h2>
+<p>Size today&#39;s feature request, then let your agent interview you on it up to a confirmed understanding. Put the interview and the terms it settled on record.</p>
+
+<h2>Before you start</h2>
+<ul>
+  <li>Paths in this guide are relative to the root of your repo. Your kit sits beside it in <code>..\kit</code>, as on Day 1. Is your kit somewhere else? Change <code>..\kit</code> to its path.</li>
+  <li>Your repo from Day 1 in PowerShell in its root, your route, and the kit in <code>..\kit</code>. No code and no spec in this lab: you stop at the gate and leave the session open for lab 2. No Copilot line has been tested.</li>
+</ul>
+
+<h2>Steps</h2>
+
+<h3 class="print-hide">Part 1, set up the day, 6 minutes</h3>
+<ol class="steps">
+
+  <li>
+    <p class="step-title"><span class="print-only">Part 1, 6 minutes. </span>Go to <code>main</code>, merge the branch <code>day-2</code> and run the check.</p>
+    <p>The branch adds a year of fixture data for lab 2. First, status must print nothing after the line about <code>main</code>.</p>
+    <pre class="cmd" data-copy="Command to paste into PowerShell"><code>git switch main; git status --short</code></pre>
+    <p>Merge from <code>upstream</code>, then run the check. Does your <code>main</code> take only pull requests? Merge with the line in If you are stuck instead.</p>
+    <pre class="cmd" data-copy="Command to paste into PowerShell"><code>git fetch upstream day-2; git merge --no-edit FETCH_HEAD</code></pre>
+    <pre class="cmd" data-copy="Command to paste into PowerShell"><code>powershell -ExecutionPolicy Bypass -File scripts\check.ps1</code></pre>
+    <p>When the check passes, routes A and B run <code data-copy="Command to paste into PowerShell">git push</code>.</p>
+    <p class="note">New files under <code>tests/fixtures/year/</code>, then <span data-stack="python"><code>check passed</code></span><span data-stack="dotnet"><code>Check passed.</code></span>. Files listed by status, a conflict or a failed check? See If you are stuck.</p>
+  </li>
+
+  <li>
+    <p class="step-title">Load the six Day 2 items. On route A or B, change <code>C</code> to your letter.</p>
+    <p>It adds the feature request and the report pack, which waits for lab 4.</p>
+    <pre class="cmd" data-copy="Command to paste into PowerShell"><code>powershell -ExecutionPolicy Bypass -File ..\kit\load-backlog.ps1 -Route C -Day 2</code></pre>
+    <p class="note">It ends with <code>Summary: 6 issues created, 0 skipped, 6 in the file.</code></p>
+    <p>Route C then commits with <code data-copy="Command to paste into PowerShell">git add .scratch; git commit -m "Load the Day 2 issues"</code>.</p>
+  </li>
+
+</ol>
+
+<h3 class="print-hide">Part 2, size the request, 5 minutes</h3>
+<ol class="steps">
+
+  <li>
+    <p class="step-title"><span class="print-only">Part 2, 5 minutes. </span>Read the feature request, then write two lines on it.</p>
+    <p>Route C prints it with the line below. Routes A and B open the issue with no label on GitHub.</p>
+    <pre class="cmd" data-copy="Command to paste into PowerShell"><code>Get-ChildItem .scratch\backlog\issues | Select-Object -Last 1 | Get-Content</code></pre>
+    <p>Then open <code data-copy="Command to paste into PowerShell">notepad ..\day2-notes.txt</code>, choose Yes, and write <code>Size:</code> really small or needs an interview, and <code>Done when:</code> what a command could confirm.</p>
+    <p class="note">The request, signed by <span data-stack="python">Sam, Finance Ops</span><span data-stack="dotnet">Mel, Employer Relations</span>. <code>Done when:</code> may stay incomplete. Lab 2 comes back to it.</p>
+  </li>
+
+</ol>
+
+<h3 class="print-hide">Part 3, the interview, 42 minutes</h3>
+<ol class="steps">
+
+  <li>
+    <p class="step-title"><span class="print-only">Part 3, 42 minutes. </span>Start the agent and give it the request as it is written.</p>
+    <p>Start the agent in the repo folder<span data-agent="claude"> with <code data-copy="Command to paste into PowerShell">claude</code></span><span data-agent="copilot"> with <code data-copy="Command to paste into PowerShell">copilot</code>, or a New Chat with the Copilot harness in VS Code, which may not list the skill</span>. Send your stack&#39;s prompt, with no file name and no guess at what to build.</p>
+    <p>You type only grill-with-docs. It starts the skills grilling and domain-modeling by itself.</p>
+    <div class="variants stack-pair">
+      <div class="variant python" data-stack="python">
+        <span class="label">Python</span>
+        <pre class="cmd" data-copy="Prompt to paste into the agent"><code>/grill-with-docs Grill me on the feature request "Employers who pay part of what is due are never chased" in our tracker.</code></pre>
+      </div>
+      <div class="variant dotnet" data-stack="dotnet">
+        <span class="label">.NET</span>
+        <pre class="cmd" data-copy="Prompt to paste into the agent"><code>/grill-with-docs Grill me on the feature request "List the members who have dropped off an employer's file" in our tracker.</code></pre>
+      </div>
+    </div>
+    <p class="note">After reading the repo it shows round 1, numbered questions with recommended answers, and waits.</p>
+  </li>
+
+  <li>
+    <p class="step-title">Answer each round in one message, by question number.</p>
+    <p>Agree with <code data-copy="Prompt to paste into the agent">Q1, I agree. Q2, I agree.</code> or say what should change. A question the repo can answer goes back with <code data-copy="Prompt to paste into the agent">Look that up in the repo yourself. Change no file, and go on with the questions.</code> A decision that only the signer of the request can make gets this line, with its number for <code>&lt;n&gt;</code>, even when the agent recommends an answer<span data-stack="dotnet">. On .NET it often does: hold it open for Mel</span>. <span data-stack="python"><code data-copy="Prompt to paste into the agent">Q&lt;n&gt;: that is not my decision. Sam in Finance Ops owns it. Keep it open until we see it over the year of fixture data.</code></span><span data-stack="dotnet"><code data-copy="Prompt to paste into the agent">Q&lt;n&gt;: that is not my decision. Mel in Employer Relations owns it. Keep it open until we see it over the year of fixture data.</code></span></p>
+    <p>If it then proposes to build with an answer for now, or to write the question into a file, send this.</p>
+    <pre class="cmd" data-copy="Prompt to paste into the agent"><code>No build decision yet. Keep it in this interview as an open question for its owner, with the figures. Change no file for it. We look at it over the year of fixture data before anything is built.</code></pre>
+    <p class="note">It keeps the decision open for its owner, often with figures from the year of data, and goes on.</p>
+  </li>
+
+  <li>
+    <p class="step-title">Go on until no question is left, then confirm at the gate and stop.</p>
+    <p>Allow edits to <code>GLOSSARY.md</code>. Refuse other edits and offers to prototype with <code data-copy="Prompt to paste into the agent">Not yet. We have not confirmed a shared understanding.</code> Accept or decline a decision record. Short of time at 10 minutes left? Send <code data-copy="Prompt to paste into the agent">Take your recommended answers for every open question, except a decision that only the scheme can make. Then ask me to confirm a shared understanding.</code> When asked to confirm, send this.</p>
+    <pre class="cmd" data-copy="Prompt to paste into the agent"><code>Yes, that is our shared understanding. Stop here. Write no code and no spec, and leave the issue as it is.</code></pre>
+    <p class="note">It stops with no code and no spec. It may list what it changed, such as <code>GLOSSARY.md</code>, or say that no file changed.</p>
+  </li>
+
+</ol>
+
+<h3 class="print-hide">Part 4, save, mark and commit, 13 minutes</h3>
+<ol class="steps">
+
+  <li>
+    <p class="step-title"><span class="print-only">Part 4, 13 minutes. </span>Have the agent save the interview as plain text.</p>
+    <p>The skill writes no file of its own. Approve the write to <code>..</code>, the course folder above your repo.</p>
+    <pre class="cmd" data-copy="Prompt to paste into the agent"><code>Save this whole interview as plain text in ..\day2-lab1-transcript.txt. Put every round in it, word for word: each question with your recommended answer, my answer, and your words at the gate. Change no other file.</code></pre>
+    <p class="note">It names the file and changes no other. No file? See If you are stuck.</p>
+  </li>
+
+  <li>
+    <p class="step-title">Mark the transcript, commit the glossary and leave the session open.</p>
+    <p>Open <code data-copy="Command to paste into PowerShell">notepad ..\day2-lab1-transcript.txt</code> and add two lines at the top: <code>FACT: round &lt;r&gt; Q&lt;n&gt;,</code> and a fact the agent found itself, <code>DECISION: round &lt;r&gt; Q&lt;n&gt;,</code> and the decision it left to you, with its owner. If <code data-copy="Command to paste into PowerShell">git status --short</code> does not list <code>GLOSSARY.md</code>, first send <code data-copy="Prompt to paste into the agent">Add the terms we settled in this interview to GLOSSARY.md. Change no other file.</code> The agent can start domain-modeling by itself for this, since that skill covers <code>GLOSSARY.md</code>. Then commit.</p>
+    <pre class="cmd" data-copy="Command to paste into PowerShell"><code>git add GLOSSARY.md docs; git commit -m "Add the terms settled in the interview"</code></pre>
+    <p class="note">The commit lists <code>GLOSSARY.md</code>, and a decision record under <code>docs</code> if you accepted one. Status still has no <code>GLOSSARY.md</code>? See If you are stuck.</p>
+    <p>Routes A and B then run <code data-copy="Command to paste into PowerShell">git push</code>.</p>
+  </li>
+
+</ol>
+
+<h2>The artefact you leave in the repo</h2>
+<ul>
+  <li><code>..\day2-lab1-transcript.txt</code>, the interview up to a confirmed understanding, marked. A commit on <code>main</code> that adds the settled terms to <code>GLOSSARY.md</code>.</li>
+</ul>
+
+<h2>Done check</h2>
+<div class="done-check">
+  <p>Run this in the repo folder, then read the question your <code>DECISION:</code> line names.</p>
+  <pre class="cmd" data-copy="Command to paste into PowerShell"><code>Select-String '^(FACT|DECISION):' ..\day2-lab1-transcript.txt; git show --stat --oneline HEAD; git status --short</code></pre>
+  <p class="note">Done is three things. The agent put a decision that no file settles to you, with a recommended answer. You confirmed before any code or spec, so status prints nothing. The commit lists <code>GLOSSARY.md</code>.<span class="print-only"> Finished early? Stretch goals: <a href="d2-stretch-goals.html">d2-stretch-goals.html</a>.</span></p>
+</div>
+
+<h2>If you are stuck</h2>
+<div class="stuck">
+  <ul>
+    <li><code>main</code> takes only pull requests? <code data-copy="Command to paste into PowerShell">git switch -c seeds/day-2 main; git fetch upstream day-2; git merge --no-edit FETCH_HEAD; git push -u origin seeds/day-2; gh pr create --fill; gh pr merge --merge; git switch main; git pull</code></li>
+    <li>Status listed files? <code data-copy="Command to paste into PowerShell">git switch -c day1-open; git add -A; git commit -m "Open work"; git switch main</code></li>
+    <li>A conflict? <code data-copy="Command to paste into PowerShell">git merge --abort; git checkout FETCH_HEAD -- tests/fixtures/year; git commit -m "Year data"</code></li>
+    <li>No GitHub? Ask the trainer for the Day 2 patch file and save it in a new folder <code>..\seeds</code>, beside your repo. Then run <code data-copy="Command to paste into PowerShell">git am (Resolve-Path ..\seeds\0001-*.patch)</code></li>
+    <li>Only your Day 1 test of the log line fails the check? It fails on purpose. Go on and tell the trainer.</li>
+    <li>The agent says the glossary needs no change? Send <code data-copy="Prompt to paste into the agent">Add one term from the questions we settled to GLOSSARY.md. If its meaning is still open, say so in the entry. Change no other file.</code></li>
+    <li>The agent changed or added tracker files? <code data-copy="Command to paste into PowerShell">git stash push --include-untracked -- .scratch</code></li>
+    <li data-agent="claude">No transcript file? Type <code data-copy="Prompt to paste into the agent">/export ..\day2-lab1-transcript.txt</code> in the session. Not tested.</li>
+    <li>Closed the session? In the repo folder, <span data-agent="claude"><code data-copy="Command to paste into PowerShell">claude --continue</code></span><span data-agent="copilot"><code data-copy="Command to paste into PowerShell">copilot --continue</code></span> opens it again.</li>
+  </ul>
+</div>
+
+<div class="done-check">
+  <p class="step-title">Debrief</p>
+  <p>Answer these together as a room.</p>
+  <ul>
+    <li>Which request in your tracker, such as Jira or Azure DevOps, rests on a decision that nobody has made yet?</li>
+    <li>Who in your team owns the kind of decision the agent put to you: a BA, a PM, a tester or the person who raised the request?</li>
+    <li>At which point in an interview like this one would you bring in a BA or a tester?</li>
+    <li>Where would the saved interview and the glossary live for your team, in the repo beside your .NET solution or on the work item?</li>
+  </ul>
+</div>
+
+<div class="done-check print-hide">
+  <p class="step-title">Finished early? Take a stretch goal.</p>
+  <p>The sheet <a id="stretch-link" href="d2-stretch-goals.html?lab=1">d2-stretch-goals.html</a> opens at the stretch goals for lab 1.</p>
+</div>
+
+</main>
+
+<script>
+/* Lets the learner hide the agent and the stack they do not use, and remembers the choice. */
+(function () {
+  var root = document.documentElement;
+  var key = "handout-choice";
+  var form = document.getElementById("chooser");
+  if (!form) { return; }
+  var all = ["claude", "copilot", "python", "dotnet"];
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(key)) || {}; } catch (e) { return {}; }
+  }
+  function save(c) {
+    try { localStorage.setItem(key, JSON.stringify(c)); } catch (e) { /* storage may be blocked */ }
+  }
+  /* A URL such as ?stack=python or ?agent=claude sets the starting choice. It wins over the stored choice. */
+  function param(name, values) {
+    var v = (new RegExp("[?&]" + name + "=([^&#]*)").exec(location.search) || [])[1];
+    return values.indexOf(v) < 0 ? null : v;
+  }
+  /* The stretch goals link carries the lab and the agent and stack the learner chose. */
+  function link(c) {
+    var a = document.getElementById("stretch-link");
+    if (!a) { return; }
+    var href = a.getAttribute("href").split("&")[0];
+    ["agent", "stack"].forEach(function (g) {
+      if (c[g] && c[g] !== "both") { href += "&" + g + "=" + c[g]; }
+    });
+    a.setAttribute("href", href);
+  }
+  function apply(c) {
+    all.forEach(function (n) { root.classList.remove("hide-" + n); });
+    if (c.agent && c.agent !== "both") { root.classList.add("hide-" + (c.agent === "claude" ? "copilot" : "claude")); }
+    if (c.stack && c.stack !== "both") { root.classList.add("hide-" + (c.stack === "python" ? "dotnet" : "python")); }
+    ["agent", "stack"].forEach(function (g) {
+      var v = c[g] || "both";
+      var el = form.querySelector('input[name="' + g + '"][value="' + v + '"]');
+      if (el) { el.checked = true; }
+    });
+    link(c);
+  }
+
+  var choice = load();
+  [["agent", ["claude", "copilot"]], ["stack", ["python", "dotnet"]]].forEach(function (p) {
+    var v = param(p[0], p[1]);
+    if (v) { choice[p[0]] = v; }
+  });
+  apply(choice);
+  form.addEventListener("change", function (e) {
+    choice[e.target.name] = e.target.value;
+    save(choice);
+    apply(choice);
+  });
+})();
+</script>
+</body>
+</html>

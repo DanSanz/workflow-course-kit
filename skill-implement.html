@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skill card: implement</title>
+<link rel="stylesheet" href="handout.css">
+<script src="zoom.js"></script>
+</head>
+<body>
+<main class="page">
+
+<header class="doc-head">
+  <p class="kicker">Skill card</p>
+  <h1>implement</h1>
+  <ul class="meta">
+    <li>Learning outcome 5: Build attended and test-first, then run tickets unattended with implement-spec or a ticket loop.</li>
+  </ul>
+</header>
+
+<h2>The pain point</h2>
+<p>A ticket built without tests or review drifts.</p>
+
+<h2>What the skill does</h2>
+<p>It reads the ticket from the tracker when you give it a reference and states the ticket title before it starts. It writes code and tests through tdd, where possible at seams agreed in advance. It runs typechecking and single test files as it goes and the full suite once at the end. Its review step starts two sub-agents. It then commits to the current branch. Pocock, 8 Jul 2026, reading the skill: "Use TDD where possible at pre-agreed seams."</p>
+
+<h2>When to skip it</h2>
+<ul>
+  <li>On the ticket loop route you do not start it yourself. The script starts a fresh implement session for each ready ticket.</li>
+</ul>
+
+<h2>Where the course uses it</h2>
+<ul>
+  <li>Day 2, 13:15, lab 3, one ticket test first. You start it on one ticket in part 1 and finish the ticket in part 5.</li>
+  <li>Day 2, 15:00, lab 4, run tickets unattended. On the ticket loop route the script runs it for each ready ticket.</li>
+</ul>
+
+</main>
+</body>
+</html>

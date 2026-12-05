@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 3, one ticket test first</title>
+<link rel="stylesheet" href="../handout.css">
+<script src="../zoom.js"></script>
+<script>
+/* Marks the page as script-enabled so the chooser shows. With scripts off, every variant stays visible. */
+document.documentElement.className += " js";
+</script>
+</head>
+<body>
+<main class="page">
+
+<header class="doc-head">
+  <p class="kicker">Day 2</p>
+  <h1>Lab 3, one ticket test first</h1>
+  <ul class="meta">
+    <li>Length 64 minutes</li>
+  </ul>
+</header>
+
+<div class="done-check">
+  <p class="step-title">Why this lab, and what you end with</p>
+  <p>A test written after the code can just restate it, so you agree with the agent where the first test goes and see it fail before any source file changes. Each session keeps one scope, so half way through the ticket you hand off to a fresh session through a file. Then one more session runs beside it with a scope of its own, so that neither waits on you.</p>
+  <p>You end with one ticket built test first on <code>lab3-ticket</code>, with a test that fails on the old code and passes on yours, and a pull request or a body file.</p>
+</div>
+
+<form class="chooser" id="chooser" aria-label="Show only my agent and stack">
+  <fieldset>
+    <legend>Agent</legend>
+    <label><input type="radio" name="agent" value="both" checked> Both</label>
+    <label><input type="radio" name="agent" value="claude"> Claude Code</label>
+    <label><input type="radio" name="agent" value="copilot"> GitHub Copilot</label>
+  </fieldset>
+  <fieldset>
+    <legend>Stack</legend>
+    <label><input type="radio" name="stack" value="both" checked> Both</label>
+    <label><input type="radio" name="stack" value="python"> Python</label>
+    <label><input type="radio" name="stack" value="dotnet"> .NET</label>
+  </fieldset>
+</form>
+
+<h2>Goal</h2>
+<p>Build one of your morning tickets test first, through two sessions joined by a handoff file.</p>
+
+<h2>Before you start</h2>
+<ul>
+  <li>Paths in this guide are relative to the root of your repo. Your kit sits beside it in <code>..\kit</code>, as on Day 1. Is your kit somewhere else? Change <code>..\kit</code> to its path.</li>
+  <li>Your repo at the end of lab 2, on <code>main</code>, in PowerShell in its root, a second PowerShell window and the course folder above your repo. No ticket from this morning? Ask the trainer. No Copilot line has been tested.</li>
+</ul>
+
+<h2>Steps</h2>
+
+<h3 class="print-hide">Part 1, a fresh session with one ticket, 6 minutes</h3>
+<ol class="steps">
+
+  <li>
+    <p class="step-title"><span class="print-only">Part 1, 6 minutes. </span>Find your ticket. No other ticket blocks it, so its Blocked by line says None.</p>
+    <p><span data-stack="python">Python: it deals with how long an amount has been owed. </span><span data-stack="dotnet">.NET: it only adds a clock that tests can set, and changes no result. </span>Route C runs the first command, routes A and B the second.</p>
+    <pre class="cmd" data-copy="Command to paste into PowerShell"><code>sls '^# |Blocked by' .scratch\*\issues\*.md | ? Path -notmatch 'backlog|report-pack' | % Line</code></pre>
+    <pre class="cmd" data-copy="Command to paste into PowerShell"><code>gh issue list --label ready-for-agent --limit 5</code></pre>
+    <p class="note">Route C shows each title with its Blocked by line. Copy your title without its number.</p>
+  </li>
+
+  <li>
+    <p class="step-title">Make a branch, then start a fresh session and give it the one ticket.</p>
+    <p>implement commits to the branch you are on.</p>
+    <pre class="cmd" data-copy="Command to paste into PowerShell"><code>git switch -c lab3-ticket</code></pre>
+    <p>After the branch, start the agent in the repo folder<span data-agent="claude"> with <code data-copy="Command to paste into PowerShell">claude</code></span><span data-agent="copilot">, with <code data-copy="Command to paste into PowerShell">copilot</code> or a New Chat with the Copilot harness in VS Code</span>. Put your title between the quotes. The sentences after <code>Stop.</code> make it propose where the first test goes.</p>
+    <pre class="cmd" data-copy="Prompt to paste into the agent"><code>/implement The ticket "&lt;title of your ticket&gt;" in our tracker. Stop. Before you write any test, tell me the seam you propose to test at, with one line on what a test there catches and one line on what it misses. Wait for my answer.</code></pre>
+    <p class="note">The agent states your title, proposes one seam with what a test there catches and misses, and waits.</p>
+  </li>
+
+</ol>
+
+<h3 class="print-hide">Part 2, agree the seam, see red, then green, 20 minutes</h3>
+<ol class="steps">
+
+  <li>
+    <p class="step-title"><span class="print-only">Part 2, 20 minutes. </span>Agree the seam, then let the agent write and run the first test.</p>
+    <p>A seam is the place where a test can reach the behaviour. Here the test needs a place where it sets the day itself. Hold the proposal against the testing decisions of your spec. Say yes, or name another place. If the agent asks more, send <code data-copy="Prompt to paste into the agent">Take your recommended answers.</code></p>
+    <p>You typed only implement. It starts tdd by itself for red and green, and it can start codebase-design for the seam.</p>
+    <pre class="cmd" data-copy="Prompt to paste into the agent"><code>Yes to the seam. Write the first test and run it. Show me the test and its failure, change no source file yet, and wait for me.</code></pre>
+    <p class="note">You see the test and a failure, and no source file has changed.</p>
+  </li>
+
+  <li>
+    <p class="step-title">Read the red, then let the agent make it pass.</p>
+    <p>Red counts when the test fails on its result, at a fixed date whose answer differs from today. <span data-stack="dotnet">.NET: it fails on the date, such as an expected date against today&#39;s. A build error alone does not count. </span>If the test uses today&#39;s date, which can pass with no seam, or fails only on a build error, send this.</p>
+    <pre class="cmd" data-copy="Prompt to paste into the agent"><code>Make the first test fail on its result, not on a build error, and not at today's date. Use a fixed date whose answer differs from today. If the test needs a new name to build, add only that name, with no behaviour. Run it, show me the failure and wait for me.</code></pre>
+    <p>When the red counts, send this.</p>
+    <pre class="cmd" data-copy="Prompt to paste into the agent"><code>Now make it pass, run it again, and stop and wait for me.</code></pre>
+    <p class="note">The same test passes. A test that passes before any source change is not a red test.</p>
+  </li>
+
+</ol>
+
+<h3 class="print-hide">Part 3, choose and hand off, 9 minutes</h3>
+<ol class="steps">
+
+  <li>
+    <p class="step-title"><span class="print-only">Part 3, 9 minutes. </span>Choose clear, compact or hand off, then write the handoff.</p>
+    <p>Clear empties the context for a new scope. Compact puts a summary in place of the conversation for one long problem. Hand off writes a file for a fresh session. Tell your neighbour why hand off fits half way through a ticket. Clear is <code>/clear</code><span data-agent="copilot">, or <code>/new</code> or New Chat in Copilot</span>, and compact is <code>/compact</code>.</p>
+    <pre class="cmd" data-copy="Prompt to paste into the agent"><code>/handoff The next session finishes this ticket. It runs the check and writes the pull request body. Tell me the full Windows path of the handoff file.</code></pre>
+    <p class="note">You get a full path in the temp folder, or under <code>claude</code> in it. The file is not in the repo.</p>
+  </li>
+
+  <li>
+    <p class="step-title">Copy the file, then start the second session from it.</p>
+    <p>In the second window, go to your repo folder. Paste the path between the quotes.</p>
+    <pre class="cmd" data-copy="Command to paste into PowerShell"><code>Copy-Item '&lt;the full path&gt;' ..\handoff-lab3.md</code></pre>
+    <p>Leave the commit to the second session. In the first window, type <code data-copy="Prompt to paste into the agent">/exit</code>, start the agent again, send this and approve its use of <code>..</code>, the course folder.</p>
+    <pre class="cmd" data-copy="Prompt to paste into the agent"><code>Read the handoff file ..\handoff-lab3.md and carry on from it. Save the pull request body as ..\lab3-pr-body.md.</code></pre>
+    <p class="note">It reads the file and goes on, or asks about the next step. Note what the file did not hold.</p>
+  </li>
+
+</ol>
+
+<h3 class="print-hide">Part 4, two sessions at once, 7 minutes</h3>
+<ol class="steps">
+
+  <li>
+    <p class="step-title"><span class="print-only">Part 4, 7 minutes. </span>While it builds, start one more session in the second window.</p>
+    <p>Go to the same repo folder, start the agent and put in the title of one more of your four tickets, one that no other ticket blocks. Answer whichever session asks, so that neither waits.</p>
+    <pre class="cmd" data-copy="Prompt to paste into the agent"><code>Read the ticket "&lt;title of your next ticket&gt;" in the tracker. List the files it would change, with one line of reason for each file. Change no file, create no file and run no command that changes the repo. If the ticket is unclear, ask me.</code></pre>
+    <p class="note">It lists files with a reason each and changes none. If it starts to edit, stop it and send the prompt again. Then type <code data-copy="Prompt to paste into the agent">/exit</code>.</p>
+  </li>
+
+</ol>
+
+<h3 class="print-hide">Part 5, finish the ticket and open the pull request, 22 minutes</h3>
+<ol class="steps">
+
+  <li>
+    <p class="step-title"><span class="print-only">Part 5, 22 minutes. </span>Let the second session finish, check and commit.</p>
+    <p>Its review step takes some minutes. The agent can start code-review by itself for that review, and pr for the body file. If it stops at a decision, read the options and send this, or answer in your own words.</p>
+    <pre class="cmd" data-copy="Prompt to paste into the agent"><code>Take your recommended answers and finish the ticket without stopping: run the check, commit and write the body file.</code></pre>
+    <p class="note">It reports that the check passed, a commit and the body file.</p>
+  </li>
+
+  <li>
+    <p class="step-title">Routes A and B: push, then open the pull request.</p>
+    <p>Put your title between the quotes. Route C keeps the body file. Lab 4 adds the Evidence section. <span data-stack="dotnet">.NET: leave this pull request open. You merge nothing today.</span></p>
+    <pre class="cmd" data-copy="Command to paste into PowerShell"><code>git push -u origin lab3-ticket</code></pre>
+    <pre class="cmd" data-copy="Command to paste into PowerShell"><code>gh pr create --base main --title "&lt;title of your ticket&gt;" --body-file ..\lab3-pr-body.md</code></pre>
+    <p class="note">The last line is the address of your pull request.</p>
+  </li>
+
+</ol>
+
+<h2>The artefact you leave in the repo</h2>
+<ul>
+  <li>On <code>lab3-ticket</code>, one ticket built test first, with a test at the seam that was red and is green.</li>
+  <li><code>..\handoff-lab3.md</code>, and a pull request, or on route C <code>..\lab3-pr-body.md</code>.</li>
+</ul>
+
+<h2>Done check</h2>
+<div class="done-check">
+  <p>Run all three after the commit. The first runs your tests on the source of <code>main</code>, the second on yours.</p>
+  <pre class="cmd" data-copy="Command to paste into PowerShell"><code>git restore --source main -- . ':!tests'; powershell -ExecutionPolicy Bypass -File scripts\check.ps1; $LASTEXITCODE</code></pre>
+  <pre class="cmd" data-copy="Command to paste into PowerShell"><code>git restore -- . ':!tests'; powershell -ExecutionPolicy Bypass -File scripts\check.ps1; $LASTEXITCODE</code></pre>
+  <pre class="cmd" data-copy="Command to paste into PowerShell"><code>Test-Path ..\handoff-lab3.md, ..\lab3-pr-body.md</code></pre>
+  <p class="note">The first ends in a number that is not <code>0</code>, the second in <code>0</code>. <span data-stack="dotnet">On .NET the first shows a build error. </span> Test-Path prints <code>True</code> twice.<span class="print-only"> Finished early? Stretch goals: <a href="d2-stretch-goals.html">d2-stretch-goals.html</a>.</span></p>
+</div>
+
+<h2>If you are stuck</h2>
+<div class="stuck">
+  <ul>
+    <li>Lost the handoff path? In the first session, send <code data-copy="Prompt to paste into the agent">Tell me the full Windows path of the handoff file you wrote.</code></li>
+    <li>A source change before red? Ask the agent to undo it and run the test first.</li>
+    <li data-agent="copilot">VS Code does not list implement or handoff? Run <code data-copy="Command to paste into PowerShell">copilot</code> in a terminal in the repo folder.</li>
+    <li data-stack="dotnet">A plain <code>dotnet test</code> shows known build errors in the acceptance project. Run the check command.</li>
+  </ul>
+</div>
+
+<div class="done-check">
+  <p class="step-title">Debrief</p>
+  <p>Answer these together as a room.</p>
+  <ul>
+    <li>Where in your .NET solutions can a test set the date or the clock today?</li>
+    <li>Who should agree the seam before the first test, the developer alone or a tester as well?</li>
+    <li>What would a handoff file have to hold for a ticket from your tracker, such as Jira or Azure DevOps?</li>
+    <li>What could a second session do in a terminal beside Visual Studio while the first one builds?</li>
+  </ul>
+</div>
+
+<div class="done-check print-hide">
+  <p class="step-title">Finished early? Take a stretch goal.</p>
+  <p>The sheet <a id="stretch-link" href="d2-stretch-goals.html?lab=3">d2-stretch-goals.html</a> opens at the stretch goals for lab 3.</p>
+</div>
+
+</main>
+
+<script>
+/* Lets the learner hide the agent and the stack they do not use, and remembers the choice. */
+(function () {
+  var root = document.documentElement;
+  var key = "handout-choice";
+  var form = document.getElementById("chooser");
+  if (!form) { return; }
+  var all = ["claude", "copilot", "python", "dotnet"];
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(key)) || {}; } catch (e) { return {}; }
+  }
+  function save(c) {
+    try { localStorage.setItem(key, JSON.stringify(c)); } catch (e) { /* storage may be blocked */ }
+  }
+  /* A URL such as ?stack=python or ?agent=claude sets the starting choice. It wins over the stored choice. */
+  function param(name, values) {
+    var v = (new RegExp("[?&]" + name + "=([^&#]*)").exec(location.search) || [])[1];
+    return values.indexOf(v) < 0 ? null : v;
+  }
+  /* The stretch goals link carries the lab and the agent and stack the learner chose. */
+  function link(c) {
+    var a = document.getElementById("stretch-link");
+    if (!a) { return; }
+    var href = a.getAttribute("href").split("&")[0];
+    ["agent", "stack"].forEach(function (g) {
+      if (c[g] && c[g] !== "both") { href += "&" + g + "=" + c[g]; }
+    });
+    a.setAttribute("href", href);
+  }
+  function apply(c) {
+    all.forEach(function (n) { root.classList.remove("hide-" + n); });
+    if (c.agent && c.agent !== "both") { root.classList.add("hide-" + (c.agent === "claude" ? "copilot" : "claude")); }
+    if (c.stack && c.stack !== "both") { root.classList.add("hide-" + (c.stack === "python" ? "dotnet" : "python")); }
+    ["agent", "stack"].forEach(function (g) {
+      var v = c[g] || "both";
+      var el = form.querySelector('input[name="' + g + '"][value="' + v + '"]');
+      if (el) { el.checked = true; }
+    });
+    link(c);
+  }
+
+  var choice = load();
+  [["agent", ["claude", "copilot"]], ["stack", ["python", "dotnet"]]].forEach(function (p) {
+    var v = param(p[0], p[1]);
+    if (v) { choice[p[0]] = v; }
+  });
+  apply(choice);
+  form.addEventListener("change", function (e) {
+    choice[e.target.name] = e.target.value;
+    save(choice);
+    apply(choice);
+  });
+})();
+</script>
+</body>
+</html>

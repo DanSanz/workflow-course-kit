@@ -1,0 +1,1458 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skill map</title>
+<link rel="stylesheet" href="handout.css">
+<script src="zoom.js"></script>
+<style>
+@media print {
+  main.page { display: flex; flex-direction: column; }
+  main.page > h2.map-head, main.page > svg.skill-map { order: 1; }
+  h2.map-head { break-before: page; }
+  svg.skill-map { height: 245mm; break-before: avoid; }
+  table.assets { font-size: 9pt; }
+}
+table.assets td:first-child code { overflow-wrap: normal; word-break: normal; }
+table.assets td:last-child { white-space: nowrap; }
+@media screen and (max-width: 640px) {
+  table.assets thead { display: none; }
+  table.assets, table.assets tbody, table.assets tr, table.assets td { display: block; width: auto; }
+  table.assets tr { border: 1px solid var(--rule); margin: 0 0 10px; }
+  table.assets td { border: 0; border-top: 1px solid var(--rule); }
+  table.assets td:first-child { border-top: 0; background: var(--tint); }
+  table.assets td:last-child { white-space: normal; }
+  table.assets td[data-label]::before { content: attr(data-label); display: block; font-weight: 700; font-size: 0.85em; color: var(--muted); }
+}
+svg.file-map { display: block; width: 100%; max-width: 700px; height: auto; margin: 4px auto 10px; }
+table.files td:first-child { white-space: nowrap; }
+table.files td:nth-child(3) { white-space: nowrap; }
+table.files code.path { overflow-wrap: normal; word-break: normal; }
+table.files code.path span { white-space: nowrap; }
+.day { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; margin-right: 4px; }
+.day1 { background: #1d5fa8; } .day2 { background: #2c6e49; } .day3 { background: #6b3fa0; }
+.day0 { border: 1.5px dashed #566170; background: #ffffff; }
+@media print {
+  main.page > section.files { order: 2; }
+  main.page > p.footer { order: 3; }
+  section.files h2 { break-before: page; }
+  section.files h3 { break-after: avoid; }
+  svg.file-map { max-width: 100%; max-height: 235mm; break-inside: avoid; }
+  table.files { font-size: 9pt; }
+  table.files tr { break-inside: avoid; page-break-inside: avoid; }
+  .day, svg { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+@media screen and (max-width: 640px) {
+  table.files thead { display: none; }
+  table.files, table.files tbody, table.files tr, table.files td { display: block; width: auto; }
+  table.files tr { border: 1px solid var(--rule); margin: 0 0 10px; }
+  table.files td { border: 0; border-top: 1px solid var(--rule); white-space: normal; }
+  table.files td:first-child { border-top: 0; background: var(--tint); }
+  table.files td[data-label]::before { content: attr(data-label); display: block; font-weight: 700; font-size: 0.85em; color: var(--muted); }
+}
+</style>
+<style id="ws-style">
+svg.steps-map { display: block; width: 100%; height: auto; margin: 6px auto 10px; }
+@media screen {
+  .ws-ctl.ws-wide, svg.steps-map.ws-wide { width: min(1180px, 96vw); margin-left: calc(50% - min(590px, 48vw)); box-sizing: border-box; }
+  svg.steps-map .ws-el { transition: opacity 0.15s; }
+  svg.steps-map.stepping:not(.hx-active) .ws-el { opacity: 0.1; }
+  svg.steps-map.stepping:not(.hx-active) g.ws-el:not(.on) { opacity: 1; }
+  svg.steps-map.stepping:not(.hx-active) g.ws-el:not(.on) > :not(text) { opacity: 0.25; }
+  svg.steps-map.stepping:not(.hx-active) g.ws-el:not(.on) text { fill: #566170; }
+  svg.steps-map.stepping:not(.hx-active) .ws-el.on { opacity: 1; }
+  svg.steps-map.stepping:not(.hx-active) g.ws-alt:not(.on) { opacity: 0.3; }
+  svg.steps-map .ws-el.cur rect { stroke: #e8a317; stroke-width: 4; }
+  ol.ws-list li.cur { background: #fdf3dc; outline: 2px solid #e8a317; }
+}
+ul.ws-key { list-style: none; padding-left: 0; }
+ul.ws-key li { margin: 4px 0; }
+ul.ws-key svg { vertical-align: middle; margin-right: 6px; }
+.ws-ctl { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--rule); padding: 8px 0 6px; }
+.ws-ctl[hidden] { display: none; }
+.ws-ctl button { font: inherit; font-weight: 700; padding: 4px 14px; border: 1.5px solid var(--accent); border-radius: 4px; background: #ffffff; color: var(--accent); cursor: pointer; }
+.ws-ctl button:disabled { border-color: var(--rule); color: var(--muted); cursor: default; }
+.ws-count { display: inline-block; min-width: 8em; text-align: center; font-weight: 700; }
+.ws-line { margin: 6px 0 0; min-height: 2.8em; }
+@media print {
+  main.page > section.steps { order: 2; }
+  section.steps h2 { break-before: page; }
+  .ws-ctl { display: none !important; }
+  svg.steps-map { max-height: 250mm; break-inside: avoid; }
+  ol.ws-list li { break-inside: avoid; }
+}
+</style>
+<style id="hx-style">
+@media screen {
+  svg.hx-ready [data-node] { cursor: pointer; }
+  svg.hx-ready [data-node], svg.hx-ready [data-from], svg.hx-ready [data-of] { transition: opacity 0.15s; }
+  svg.hx-active [data-node], svg.hx-active [data-from], svg.hx-active [data-of] { opacity: 0.12; }
+  svg.hx-active .hx-on { opacity: 1; }
+  svg.hx-ready:focus, svg.hx-ready [data-node]:focus { outline: none; }
+  svg.hx-ready [data-node]:focus-visible { outline: 3px solid #e8a317; outline-offset: 3px; }
+}
+.hx-hint { margin: 4px 0 6px; font-style: italic; color: var(--muted); }
+.hx-hint[hidden] { display: none; }
+@media print {
+  .hx-hint { display: none !important; }
+}
+</style>
+</head>
+<body>
+<main class="page">
+
+<header class="doc-head">
+  <p class="kicker">Handout</p>
+  <h1>Skill map</h1>
+  <ul class="meta">
+    <li>19 skills, Days 1 to 3</li>
+    <li>17 files they write and read</li>
+  </ul>
+</header>
+
+<p>This page has two maps. The first shows which skill calls which. The second, <a href="#files">Skills and their files</a>, shows the files each skill writes and reads. The last section, <a href="#steps">The workflow step by step</a>, puts the calls and the files together in the order of the workflow. This map shows the 19 skills the course teaches. An arrow means one skill calls another while it runs. A dashed line means a skill needs the config files that <code>setup-matt-pocock-skills</code> writes, and tells you to run that skill first. The skills on the <a href="watch-list.html">watch list</a> are left out, with their arrows.</p>
+
+<h2>How to read it</h2>
+<ul>
+  <li><svg width="34" height="18" viewBox="0 0 34 18" aria-hidden="true"><rect x="1" y="1" width="32" height="16" rx="3" fill="#1d5fa8" stroke="#1d5fa8" stroke-width="2"/></svg> Blue: a Day 1 skill.</li>
+  <li><svg width="34" height="18" viewBox="0 0 34 18" aria-hidden="true"><rect x="1" y="1" width="32" height="16" rx="3" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/></svg> Green: a Day 2 skill.</li>
+  <li><svg width="34" height="18" viewBox="0 0 34 18" aria-hidden="true"><rect x="1" y="1" width="32" height="16" rx="3" fill="#6b3fa0" stroke="#6b3fa0" stroke-width="2"/></svg> Purple: a Day 3 skill.</li>
+  <li><svg width="34" height="18" viewBox="0 0 34 18" aria-hidden="true"><path d="M1,9 H33" stroke="#1c2430" stroke-width="1.6" marker-end="url(#k-call)"/><defs><marker id="k-call" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker></defs></svg> Calls the other skill while it runs.</li>
+  <li><svg width="34" height="18" viewBox="0 0 34 18" aria-hidden="true"><path d="M4,9 H33" stroke="#a4491f" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#k-cfg)"/><circle cx="4" cy="9" r="3.5" fill="#a4491f"/><defs><marker id="k-cfg" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#a4491f"/></marker></defs></svg> Needs the config files from <code>setup-matt-pocock-skills</code>.</li>
+  <li>Each box gives the day and start time of the session that teaches the skill. Its colour is that day. <code>pr</code> runs on Day 2 and Day 3 and takes the Day 2 colour. &quot;Only you start it&quot; means you type its name. &quot;You or the agent&quot; means the agent can also start it when the task fits.</li>
+  <li>The lines in italics at the foot of each box say what the skill creates or changes when it runs. The table <a href="#assets">What each skill creates</a> gives the detail and where each one goes.</li>
+</ul>
+
+<h2 class="map-head">The map</h2>
+<p class="hx-hint" hidden>Point at a skill, or tap it, to see only what it connects to.</p>
+<svg id="call-map" data-hx viewBox="0 0 400 1264" width="100%" height="1264" class="skill-map" preserveAspectRatio="xMidYMin meet" role="img" aria-labelledby="map-title map-desc" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif" color="#1c2430">
+<title id="map-title">Map of which course skills call which others, and what each creates</title>
+<desc id="map-desc">grill-with-docs calls grilling. grill-with-docs calls domain-modeling. triage calls grilling. triage calls domain-modeling. improve-codebase-architecture calls grilling. improve-codebase-architecture calls domain-modeling. improve-codebase-architecture calls codebase-design. implement calls tdd. implement calls code-review. implement-spec calls tdd. implement-spec calls code-review. retro calls writing-for-agents. tdd calls codebase-design. triage, implement-spec, code-review, to-spec and to-tickets need the config files that setup-matt-pocock-skills writes. prototype, handoff, diagnosing-bugs and pr have no call in or out and need no config files. grill-with-docs creates GLOSSARY.md terms and ADRs. triage creates labels and comments on issues. improve-codebase-architecture creates an HTML report in the temp folder. implement creates code, tests and commits. implement-spec creates branches, commits and merges. retro creates nothing. grilling creates nothing. domain-modeling creates GLOSSARY.md terms and ADRs. codebase-design creates nothing. tdd creates tests, then code that passes them. code-review creates nothing. writing-for-agents creates nothing. to-spec creates one spec issue or spec file. to-tickets creates one issue or file per ticket. setup-matt-pocock-skills creates docs/agents files, a block in CLAUDE.md or AGENTS.md, and labels. prototype creates throwaway code and a branch. handoff creates a handoff file in the temp folder. diagnosing-bugs creates a repro loop, a test and the fix. pr creates a pull request body.</desc>
+<defs>
+<marker id="call" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker>
+<marker id="cfg" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#a4491f"/></marker>
+</defs>
+<text x="16" y="17" font-size="14" font-weight="700" fill="#566170">Calls other skills</text>
+<text x="234" y="17" font-size="14" font-weight="700" fill="#566170">Called by other skills</text>
+<g fill="none" stroke="#a4491f" stroke-width="2" stroke-dasharray="6 4">
+<path data-from="s-triage" data-to="s-setup-matt-pocock-skills" d="M16,171 H6 V541"/>
+<path data-from="s-triage s-implement-spec" data-to="s-setup-matt-pocock-skills" d="M6,541 V930 H94" marker-end="url(#cfg)"/>
+<path data-from="s-implement-spec" data-to="s-setup-matt-pocock-skills" d="M16,541 H6"/>
+<path data-from="s-code-review" data-to="s-setup-matt-pocock-skills" d="M384,541 H394 V930 H306" marker-end="url(#cfg)"/>
+<path data-from="s-to-spec" data-to="s-setup-matt-pocock-skills" d="M156,871 V897" marker-end="url(#cfg)"/>
+<path data-from="s-to-tickets" data-to="s-setup-matt-pocock-skills" d="M244,871 V897" marker-end="url(#cfg)"/>
+</g>
+<g fill="none" stroke="#1c2430" stroke-width="1.6">
+<path data-from="s-grill-with-docs" data-to="s-grilling" d="M166,47 H233" marker-end="url(#call)"/>
+<path data-from="s-grill-with-docs" data-to="s-domain-modeling" d="M166,71 C199.5,71 199.5,157 233,157" marker-end="url(#call)"/>
+<path data-from="s-triage" data-to="s-grilling" d="M166,161 C199.5,161 199.5,61 233,61" marker-end="url(#call)"/>
+<path data-from="s-triage" data-to="s-domain-modeling" d="M166,181 C199.5,181 199.5,171 233,171" marker-end="url(#call)"/>
+<path data-from="s-improve-codebase-architecture" data-to="s-grilling" d="M166,266 C199.5,266 199.5,75 233,75" marker-end="url(#call)"/>
+<path data-from="s-improve-codebase-architecture" data-to="s-domain-modeling" d="M166,284 C199.5,284 199.5,185 233,185" marker-end="url(#call)"/>
+<path data-from="s-improve-codebase-architecture" data-to="s-codebase-design" d="M166,304 C199.5,304 199.5,294 233,294" marker-end="url(#call)"/>
+<path data-from="s-implement" data-to="s-tdd" d="M166,420 H233" marker-end="url(#call)"/>
+<path data-from="s-implement" data-to="s-code-review" d="M166,442 C199.5,442 199.5,534 233,534" marker-end="url(#call)"/>
+<path data-from="s-implement-spec" data-to="s-tdd" d="M166,526 C199.5,526 199.5,442 233,442" marker-end="url(#call)"/>
+<path data-from="s-implement-spec" data-to="s-code-review" d="M166,550 C199.5,550 199.5,554 233,554" marker-end="url(#call)"/>
+<path data-from="s-retro" data-to="s-writing-for-agents" d="M166,653 H233" marker-end="url(#call)"/>
+<path data-from="s-tdd" data-to="s-codebase-design" d="M309,398 V352" marker-end="url(#call)"/>
+</g>
+<line x1="16" y1="740" x2="384" y2="740" stroke="#d5dbe3" stroke-width="1.5"/>
+<text x="200" y="761" text-anchor="middle" font-size="14" font-weight="700" fill="#566170">No call in or out</text>
+<g data-node="s-grill-with-docs">
+<rect x="16" y="28" width="150" height="99" rx="5" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/>
+<text x="91.0" y="49" text-anchor="middle" font-size="14.5" font-weight="700" fill="#ffffff">grill-with-docs</text>
+<text x="91.0" y="67" text-anchor="middle" font-size="14" fill="#ffffff">Day 2, 09:00</text>
+<text x="91.0" y="84" text-anchor="middle" font-size="14" fill="#ffffff">Only you start it</text>
+<line x1="24.0" y1="91.0" x2="158.0" y2="91.0" stroke="#93c3a5" stroke-width="1"/>
+<text x="91.0" y="104.0" text-anchor="middle" font-size="13" font-style="italic" fill="#ffffff">Creates: GLOSSARY.md</text>
+<text x="91.0" y="120.0" text-anchor="middle" font-size="13" font-style="italic" fill="#ffffff">and ADRs</text>
+</g>
+<g data-node="s-triage">
+<rect x="16" y="140" width="150" height="99" rx="5" fill="#1d5fa8" stroke="#1d5fa8" stroke-width="2"/>
+<text x="91.0" y="161" text-anchor="middle" font-size="14.5" font-weight="700" fill="#ffffff">triage</text>
+<text x="91.0" y="179" text-anchor="middle" font-size="14" fill="#ffffff">Day 1, 15:00</text>
+<text x="91.0" y="196" text-anchor="middle" font-size="14" fill="#ffffff">Only you start it</text>
+<line x1="24.0" y1="203.0" x2="158.0" y2="203.0" stroke="#8fb3dc" stroke-width="1"/>
+<text x="91.0" y="216.0" text-anchor="middle" font-size="13" font-style="italic" fill="#ffffff">Creates: labels and</text>
+<text x="91.0" y="232.0" text-anchor="middle" font-size="13" font-style="italic" fill="#ffffff">comments on issues</text>
+</g>
+<g data-node="s-improve-codebase-architecture">
+<rect x="16" y="252" width="150" height="116" rx="5" fill="#6b3fa0" stroke="#6b3fa0" stroke-width="2"/>
+<text x="91.0" y="273" text-anchor="middle" font-size="14.5" font-weight="700" fill="#ffffff">improve-codebase-</text>
+<text x="91.0" y="290" text-anchor="middle" font-size="14.5" font-weight="700" fill="#ffffff">architecture</text>
+<text x="91.0" y="308" text-anchor="middle" font-size="14" fill="#ffffff">Day 3, 13:15</text>
+<text x="91.0" y="325" text-anchor="middle" font-size="14" fill="#ffffff">Only you start it</text>
+<line x1="24.0" y1="332.0" x2="158.0" y2="332.0" stroke="#b9a0d4" stroke-width="1"/>
+<text x="91.0" y="345.0" text-anchor="middle" font-size="13" font-style="italic" fill="#ffffff">Creates: an HTML</text>
+<text x="91.0" y="361.0" text-anchor="middle" font-size="13" font-style="italic" fill="#ffffff">report in temp</text>
+</g>
+<g data-node="s-implement">
+<rect x="16" y="398" width="150" height="99" rx="5" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/>
+<text x="91.0" y="419" text-anchor="middle" font-size="14.5" font-weight="700" fill="#ffffff">implement</text>
+<text x="91.0" y="437" text-anchor="middle" font-size="14" fill="#ffffff">Day 2, 13:15</text>
+<text x="91.0" y="454" text-anchor="middle" font-size="14" fill="#ffffff">Only you start it</text>
+<line x1="24.0" y1="461.0" x2="158.0" y2="461.0" stroke="#93c3a5" stroke-width="1"/>
+<text x="91.0" y="474.0" text-anchor="middle" font-size="13" font-style="italic" fill="#ffffff">Creates: code, tests</text>
+<text x="91.0" y="490.0" text-anchor="middle" font-size="13" font-style="italic" fill="#ffffff">and commits</text>
+</g>
+<g data-node="s-implement-spec">
+<rect x="16" y="510" width="150" height="99" rx="5" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/>
+<text x="91.0" y="531" text-anchor="middle" font-size="14.5" font-weight="700" fill="#ffffff">implement-spec</text>
+<text x="91.0" y="549" text-anchor="middle" font-size="14" fill="#ffffff">Day 2, 15:00</text>
+<text x="91.0" y="566" text-anchor="middle" font-size="14" fill="#ffffff">Only you start it</text>
+<line x1="24.0" y1="573.0" x2="158.0" y2="573.0" stroke="#93c3a5" stroke-width="1"/>
+<text x="91.0" y="586.0" text-anchor="middle" font-size="13" font-style="italic" fill="#ffffff">Creates: branches,</text>
+<text x="91.0" y="602.0" text-anchor="middle" font-size="13" font-style="italic" fill="#ffffff">commits, merges</text>
+</g>
+<g data-node="s-retro">
+<rect x="16" y="622" width="150" height="99" rx="5" fill="#6b3fa0" stroke="#6b3fa0" stroke-width="2"/>
+<text x="91.0" y="643" text-anchor="middle" font-size="14.5" font-weight="700" fill="#ffffff">retro</text>
+<text x="91.0" y="661" text-anchor="middle" font-size="14" fill="#ffffff">Day 3, 13:15</text>
+<text x="91.0" y="678" text-anchor="middle" font-size="14" fill="#ffffff">Only you start it</text>
+<line x1="24.0" y1="685.0" x2="158.0" y2="685.0" stroke="#b9a0d4" stroke-width="1"/>
+<text x="91.0" y="698.0" text-anchor="middle" font-size="13" font-style="italic" fill="#ffffff">Creates: nothing,</text>
+<text x="91.0" y="714.0" text-anchor="middle" font-size="13" font-style="italic" fill="#ffffff">a list in the session</text>
+</g>
+<g data-node="s-grilling">
+<rect x="234" y="28" width="150" height="99" rx="5" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/>
+<text x="309.0" y="49" text-anchor="middle" font-size="14.5" font-weight="700" fill="#ffffff">grilling</text>
+<text x="309.0" y="67" text-anchor="middle" font-size="14" fill="#ffffff">Day 2, 09:00</text>
+<text x="309.0" y="84" text-anchor="middle" font-size="14" fill="#ffffff">You or the agent</text>
+<line x1="242.0" y1="91.0" x2="376.0" y2="91.0" stroke="#93c3a5" stroke-width="1"/>
+<text x="309.0" y="104.0" text-anchor="middle" font-size="13" font-style="italic" fill="#ffffff">Creates: nothing,</text>
+<text x="309.0" y="120.0" text-anchor="middle" font-size="13" font-style="italic" fill="#ffffff">questions only</text>
+</g>
+<g data-node="s-domain-modeling">
+<rect x="234" y="140" width="150" height="99" rx="5" fill="#1d5fa8" stroke="#1d5fa8" stroke-width="2"/>
+<text x="309.0" y="161" text-anchor="middle" font-size="14.5" font-weight="700" fill="#ffffff">domain-modeling</text>
+<text x="309.0" y="179" text-anchor="middle" font-size="14" fill="#ffffff">Day 1, 10:45</text>
+<text x="309.0" y="196" text-anchor="middle" font-size="14" fill="#ffffff">You or the agent</text>
+<line x1="242.0" y1="203.0" x2="376.0" y2="203.0" stroke="#8fb3dc" stroke-width="1"/>
+<text x="309.0" y="216.0" text-anchor="middle" font-size="13" font-style="italic" fill="#ffffff">Creates: GLOSSARY.md</text>
+<text x="309.0" y="232.0" text-anchor="middle" font-size="13" font-style="italic" fill="#ffffff">and ADRs</text>
+</g>
+<g data-node="s-codebase-design">
+<rect x="234" y="252" width="150" height="99" rx="5" fill="#1d5fa8" stroke="#1d5fa8" stroke-width="2"/>
+<text x="309.0" y="273" text-anchor="middle" font-size="14.5" font-weight="700" fill="#ffffff">codebase-design</text>
+<text x="309.0" y="291" text-anchor="middle" font-size="14" fill="#ffffff">Day 1, 13:15</text>
+<text x="309.0" y="308" text-anchor="middle" font-size="14" fill="#ffffff">You or the agent</text>
+<line x1="242.0" y1="315.0" x2="376.0" y2="315.0" stroke="#8fb3dc" stroke-width="1"/>
+<text x="309.0" y="328.0" text-anchor="middle" font-size="13" font-style="italic" fill="#ffffff">Creates: nothing,</text>
+<text x="309.0" y="344.0" text-anchor="middle" font-size="13" font-style="italic" fill="#ffffff">a vocabulary</text>
+</g>
+<g data-node="s-tdd">
+<rect x="234" y="398" width="150" height="99" rx="5" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/>
+<text x="309.0" y="419" text-anchor="middle" font-size="14.5" font-weight="700" fill="#ffffff">tdd</text>
+<text x="309.0" y="437" text-anchor="middle" font-size="14" fill="#ffffff">Day 2, 13:15</text>
+<text x="309.0" y="454" text-anchor="middle" font-size="14" fill="#ffffff">You or the agent</text>
+<line x1="242.0" y1="461.0" x2="376.0" y2="461.0" stroke="#93c3a5" stroke-width="1"/>
+<text x="309.0" y="474.0" text-anchor="middle" font-size="13" font-style="italic" fill="#ffffff">Creates: tests, then</text>
+<text x="309.0" y="490.0" text-anchor="middle" font-size="13" font-style="italic" fill="#ffffff">code that passes</text>
+</g>
+<g data-node="s-code-review">
+<rect x="234" y="510" width="150" height="99" rx="5" fill="#6b3fa0" stroke="#6b3fa0" stroke-width="2"/>
+<text x="309.0" y="531" text-anchor="middle" font-size="14.5" font-weight="700" fill="#ffffff">code-review</text>
+<text x="309.0" y="549" text-anchor="middle" font-size="14" fill="#ffffff">Day 3, 09:00</text>
+<text x="309.0" y="566" text-anchor="middle" font-size="14" fill="#ffffff">You or the agent</text>
+<line x1="242.0" y1="573.0" x2="376.0" y2="573.0" stroke="#b9a0d4" stroke-width="1"/>
+<text x="309.0" y="586.0" text-anchor="middle" font-size="13" font-style="italic" fill="#ffffff">Creates: nothing,</text>
+<text x="309.0" y="602.0" text-anchor="middle" font-size="13" font-style="italic" fill="#ffffff">a report in session</text>
+</g>
+<g data-node="s-writing-for-agents">
+<rect x="234" y="622" width="150" height="99" rx="5" fill="#1d5fa8" stroke="#1d5fa8" stroke-width="2"/>
+<text x="309.0" y="643" text-anchor="middle" font-size="14.5" font-weight="700" fill="#ffffff">writing-for-agents</text>
+<text x="309.0" y="661" text-anchor="middle" font-size="14" fill="#ffffff">Day 1, 10:45</text>
+<text x="309.0" y="678" text-anchor="middle" font-size="14" fill="#ffffff">You or the agent</text>
+<line x1="242.0" y1="685.0" x2="376.0" y2="685.0" stroke="#8fb3dc" stroke-width="1"/>
+<text x="309.0" y="698.0" text-anchor="middle" font-size="13" font-style="italic" fill="#ffffff">Creates: nothing,</text>
+<text x="309.0" y="714.0" text-anchor="middle" font-size="13" font-style="italic" fill="#ffffff">a style reference</text>
+</g>
+<g data-node="s-to-spec">
+<rect x="16" y="772" width="150" height="99" rx="5" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/>
+<text x="91.0" y="793" text-anchor="middle" font-size="14.5" font-weight="700" fill="#ffffff">to-spec</text>
+<text x="91.0" y="811" text-anchor="middle" font-size="14" fill="#ffffff">Day 2, 10:45</text>
+<text x="91.0" y="828" text-anchor="middle" font-size="14" fill="#ffffff">Only you start it</text>
+<line x1="24.0" y1="835.0" x2="158.0" y2="835.0" stroke="#93c3a5" stroke-width="1"/>
+<text x="91.0" y="848.0" text-anchor="middle" font-size="13" font-style="italic" fill="#ffffff">Creates: one spec</text>
+<text x="91.0" y="864.0" text-anchor="middle" font-size="13" font-style="italic" fill="#ffffff">issue or spec file</text>
+</g>
+<g data-node="s-to-tickets">
+<rect x="234" y="772" width="150" height="99" rx="5" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/>
+<text x="309.0" y="793" text-anchor="middle" font-size="14.5" font-weight="700" fill="#ffffff">to-tickets</text>
+<text x="309.0" y="811" text-anchor="middle" font-size="14" fill="#ffffff">Day 2, 10:45</text>
+<text x="309.0" y="828" text-anchor="middle" font-size="14" fill="#ffffff">Only you start it</text>
+<line x1="242.0" y1="835.0" x2="376.0" y2="835.0" stroke="#93c3a5" stroke-width="1"/>
+<text x="309.0" y="848.0" text-anchor="middle" font-size="13" font-style="italic" fill="#ffffff">Creates: one issue or</text>
+<text x="309.0" y="864.0" text-anchor="middle" font-size="13" font-style="italic" fill="#ffffff">file per ticket</text>
+</g>
+<g data-node="s-setup-matt-pocock-skills">
+<rect x="95" y="898" width="210" height="99" rx="5" fill="#1d5fa8" stroke="#1d5fa8" stroke-width="2"/>
+<text x="200.0" y="919" text-anchor="middle" font-size="14.5" font-weight="700" fill="#ffffff">setup-matt-pocock-skills</text>
+<text x="200.0" y="937" text-anchor="middle" font-size="14" fill="#ffffff">Day 1, 10:45</text>
+<text x="200.0" y="954" text-anchor="middle" font-size="14" fill="#ffffff">Only you start it</text>
+<line x1="103.0" y1="961.0" x2="297.0" y2="961.0" stroke="#8fb3dc" stroke-width="1"/>
+<text x="200.0" y="974.0" text-anchor="middle" font-size="13" font-style="italic" fill="#ffffff">Creates: docs/agents files,</text>
+<text x="200.0" y="990.0" text-anchor="middle" font-size="13" font-style="italic" fill="#ffffff">a CLAUDE.md block, labels</text>
+</g>
+<g data-node="s-prototype">
+<rect x="16" y="1024" width="150" height="99" rx="5" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/>
+<text x="91.0" y="1045" text-anchor="middle" font-size="14.5" font-weight="700" fill="#ffffff">prototype</text>
+<text x="91.0" y="1063" text-anchor="middle" font-size="14" fill="#ffffff">Day 2, 10:45</text>
+<text x="91.0" y="1080" text-anchor="middle" font-size="14" fill="#ffffff">You or the agent</text>
+<line x1="24.0" y1="1087.0" x2="158.0" y2="1087.0" stroke="#93c3a5" stroke-width="1"/>
+<text x="91.0" y="1100.0" text-anchor="middle" font-size="13" font-style="italic" fill="#ffffff">Creates: throwaway</text>
+<text x="91.0" y="1116.0" text-anchor="middle" font-size="13" font-style="italic" fill="#ffffff">code and a branch</text>
+</g>
+<g data-node="s-handoff">
+<rect x="234" y="1024" width="150" height="99" rx="5" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/>
+<text x="309.0" y="1045" text-anchor="middle" font-size="14.5" font-weight="700" fill="#ffffff">handoff</text>
+<text x="309.0" y="1063" text-anchor="middle" font-size="14" fill="#ffffff">Day 2, 13:15</text>
+<text x="309.0" y="1080" text-anchor="middle" font-size="14" fill="#ffffff">Only you start it</text>
+<line x1="242.0" y1="1087.0" x2="376.0" y2="1087.0" stroke="#93c3a5" stroke-width="1"/>
+<text x="309.0" y="1100.0" text-anchor="middle" font-size="13" font-style="italic" fill="#ffffff">Creates: a handoff</text>
+<text x="309.0" y="1116.0" text-anchor="middle" font-size="13" font-style="italic" fill="#ffffff">file in %TEMP%</text>
+</g>
+<g data-node="s-diagnosing-bugs">
+<rect x="16" y="1136" width="150" height="99" rx="5" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/>
+<text x="91.0" y="1157" text-anchor="middle" font-size="14.5" font-weight="700" fill="#ffffff">diagnosing-bugs</text>
+<text x="91.0" y="1175" text-anchor="middle" font-size="14" fill="#ffffff">Day 2, 15:00</text>
+<text x="91.0" y="1192" text-anchor="middle" font-size="14" fill="#ffffff">You or the agent</text>
+<line x1="24.0" y1="1199.0" x2="158.0" y2="1199.0" stroke="#93c3a5" stroke-width="1"/>
+<text x="91.0" y="1212.0" text-anchor="middle" font-size="13" font-style="italic" fill="#ffffff">Creates: a repro loop,</text>
+<text x="91.0" y="1228.0" text-anchor="middle" font-size="13" font-style="italic" fill="#ffffff">a test and the fix</text>
+</g>
+<g data-node="s-pr">
+<rect x="234" y="1136" width="150" height="116" rx="5" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/>
+<text x="309.0" y="1157" text-anchor="middle" font-size="14.5" font-weight="700" fill="#ffffff">pr</text>
+<text x="309.0" y="1175" text-anchor="middle" font-size="14" fill="#ffffff">Day 2, 15:00</text>
+<text x="309.0" y="1192" text-anchor="middle" font-size="14" fill="#ffffff">Day 3, 09:00</text>
+<text x="309.0" y="1209" text-anchor="middle" font-size="14" fill="#ffffff">You or the agent</text>
+<line x1="242.0" y1="1216.0" x2="376.0" y2="1216.0" stroke="#93c3a5" stroke-width="1"/>
+<text x="309.0" y="1229.0" text-anchor="middle" font-size="13" font-style="italic" fill="#ffffff">Creates: a pull</text>
+<text x="309.0" y="1245.0" text-anchor="middle" font-size="13" font-style="italic" fill="#ffffff">request body</text>
+</g>
+<g fill="#a4491f">
+<circle data-of="s-triage" cx="16" cy="171" r="3.5"/>
+<circle data-of="s-implement-spec" cx="16" cy="541" r="3.5"/>
+<circle data-of="s-code-review" cx="384" cy="541" r="3.5"/>
+<circle data-of="s-to-spec" cx="156" cy="871" r="3.5"/>
+<circle data-of="s-to-tickets" cx="244" cy="871" r="3.5"/>
+</g>
+</svg>
+
+<h2>What the map tells you</h2>
+<ul>
+  <li>A few skills carry the rest. <code>grilling</code> and <code>domain-modeling</code> are each called by three skills. <code>codebase-design</code>, <code>tdd</code> and <code>code-review</code> are each called by two.</li>
+  <li>A skill that only you can start is never called by another skill. No solid arrow ends at one. You type those skills yourself.</li>
+  <li>Day 1 skills come back later. <code>domain-modeling</code> runs inside <code>grill-with-docs</code> on Day 2 and <code>improve-codebase-architecture</code> on Day 3. <code>codebase-design</code> runs inside <code>tdd</code> on Day 2 and <code>improve-codebase-architecture</code> on Day 3. <code>writing-for-agents</code> runs inside <code>retro</code> on Day 3. The config files from <code>setup-matt-pocock-skills</code> are needed again on Day 2 and Day 3.</li>
+</ul>
+
+<h2 id="assets">What each skill creates</h2>
+<p>Each row comes from the skill's own files in the practice repo. Where a lab asks for something the skill does not do, a lab note says so. Nothing means the skill only works in the session and leaves no file.</p>
+<table class="assets">
+  <thead><tr><th>Skill</th><th>What it creates or changes</th><th>Where it goes</th><th>Session</th></tr></thead>
+  <tbody>
+  <tr><td><code>grill-<wbr>with-<wbr>docs</code></td><td data-label="What it creates or changes">Glossary terms and decision records, written through <code>domain-modeling</code> while the interview runs. <br><em>Lab note.</em> In lab 1 you also save the interview as a text file with a prompt of your own. The skill does not write it.</td><td data-label="Where it goes"><code>GLOSSARY.md</code> at the repo root. <code>docs/adr/0001-slug.md</code>.</td><td data-label="Session">Day 2, 09:00</td></tr>
+  <tr><td><code>triage</code></td><td data-label="What it creates or changes">One category label and one state label on each issue. A comment that starts with the AI disclaimer: an agent brief for <code>ready-for-agent</code>, a brief that says why a person must do it for <code>ready-for-human</code>, or triage notes for <code>needs-info</code>. It closes a <code>wontfix</code> issue with a comment that says why. For a rejected feature it adds, updates or deletes a record. Glossary terms and decision records when it grills.</td><td data-label="Where it goes">The issues on your tracker. <code>.out-of-scope/&lt;concept&gt;.md</code> in the repo. On a local tracker, a <code>Status:</code> line and a <code>## Comments</code> part in the issue file.</td><td data-label="Session">Day 1, 15:00</td></tr>
+  <tr><td><code>improve-<wbr>codebase-<wbr>architecture</code></td><td data-label="What it creates or changes">An HTML report with one card per deepening candidate and a top recommendation. Then, for the candidate you pick, glossary terms, and a decision record if you reject it for a reason that will last.</td><td data-label="Where it goes"><code>architecture-review-&lt;timestamp&gt;.html</code> in the temp folder of the operating system, not the repo. <code>GLOSSARY.md</code> and <code>docs/adr/</code>.</td><td data-label="Session">Day 3, 13:15</td></tr>
+  <tr><td><code>implement</code></td><td data-label="What it creates or changes">Code and tests, built through <code>tdd</code>. Commits.</td><td data-label="Where it goes">The current branch.</td><td data-label="Session">Day 2, 13:15</td></tr>
+  <tr><td><code>implement-<wbr>spec</code></td><td data-label="What it creates or changes">An integration branch. A branch and a worktree for each ticket. The worktrees are removed at the end. Commits, and merges into the integration branch. Exploration notes. A draft pull request when the tracker closes work through pull requests or you ask for one, marked ready for review at the end. Otherwise each ticket is resolved the way the tracker closes work. <br><em>Lab note.</em> Lab 4 asks it to open no pull request.</td><td data-label="Where it goes">The integration branch and the ticket branches in your repo. The notes in a folder outside the repo. The tickets on your tracker.</td><td data-label="Session">Day 2, 15:00</td></tr>
+  <tr><td><code>retro</code></td><td data-label="What it creates or changes">Nothing. It lists changes to the agent's environment, the most severe first, in the session.</td><td data-label="Where it goes">Nothing is written.</td><td data-label="Session">Day 3, 13:15</td></tr>
+  <tr><td><code>grilling</code></td><td data-label="What it creates or changes">Nothing. It asks questions in rounds and waits until you confirm a shared understanding.</td><td data-label="Where it goes">Nothing is written.</td><td data-label="Session">Day 2, 09:00</td></tr>
+  <tr><td><code>domain-<wbr>modeling</code></td><td data-label="What it creates or changes">Glossary terms, each written as soon as it is settled. A decision record only when a decision is hard to reverse, surprising and a real trade-off. Each file is made only when there is something to write.</td><td data-label="Where it goes"><code>GLOSSARY.md</code> at the repo root, or one per context when <code>GLOSSARY-MAP.md</code> exists. <code>docs/adr/0001-slug.md</code>, numbered in order.</td><td data-label="Session">Day 1, 10:45</td></tr>
+  <tr><td><code>codebase-<wbr>design</code></td><td data-label="What it creates or changes">Nothing. It gives the vocabulary of modules, interfaces, depth and seams that other skills use.</td><td data-label="Where it goes">Nothing is written.</td><td data-label="Session">Day 1, 13:15</td></tr>
+  <tr><td><code>tdd</code></td><td data-label="What it creates or changes">A failing test at a seam you agreed, then only the code that makes it pass. One slice at a time.</td><td data-label="Where it goes">Test files and source files in the repo.</td><td data-label="Session">Day 2, 13:15</td></tr>
+  <tr><td><code>code-<wbr>review</code></td><td data-label="What it creates or changes">Nothing. It reports the Standards findings and the Spec findings side by side in the session.</td><td data-label="Where it goes">Nothing is written.</td><td data-label="Session">Day 3, 09:00</td></tr>
+  <tr><td><code>writing-<wbr>for-<wbr>agents</code></td><td data-label="What it creates or changes">Nothing. It is a style reference for skills, <code>AGENTS.md</code> and <code>CLAUDE.md</code>. The file you edit with it holds the change.</td><td data-label="Where it goes">Nothing is written.</td><td data-label="Session">Day 1, 10:45</td></tr>
+  <tr><td><code>to-<wbr>spec</code></td><td data-label="What it creates or changes">One spec, with the <code>ready-for-agent</code> label.</td><td data-label="Where it goes">One issue on GitHub. On a local tracker, <code>.scratch/&lt;feature-slug&gt;/spec.md</code>.</td><td data-label="Session">Day 2, 10:45</td></tr>
+  <tr><td><code>to-<wbr>tickets</code></td><td data-label="What it creates or changes">One ticket per slice, each with its blockers, its acceptance criteria and the <code>ready-for-agent</code> label. On GitHub, native blocking links, and sub-issues when the source was an issue. It changes no parent issue.</td><td data-label="Where it goes">Issues on GitHub. On a local tracker, one file per ticket, <code>.scratch/&lt;feature-slug&gt;/issues/01-&lt;slug&gt;.md</code> and on.</td><td data-label="Session">Day 2, 10:45</td></tr>
+  <tr><td><code>setup-<wbr>matt-<wbr>pocock-<wbr>skills</code></td><td data-label="What it creates or changes">An <code>## Agent skills</code> block in <code>CLAUDE.md</code> or <code>AGENTS.md</code>. Three config files. The triage labels the tracker lacks, when <code>triage</code> is installed. A git remote, when the tracker needs one. If it finds a legacy <code>CONTEXT.md</code> or <code>CONTEXT-MAP.md</code>, it offers to rename it with <code>git mv</code> to its <code>GLOSSARY</code> name and to update <code>docs/agents/domain.md</code>.</td><td data-label="Where it goes"><code>docs/agents/issue-tracker.md</code>, <code>docs/agents/domain.md</code> and <code>docs/agents/triage-labels.md</code>. The labels on GitHub or GitLab.</td><td data-label="Session">Day 1, 10:45</td></tr>
+  <tr><td><code>prototype</code></td><td data-label="What it creates or changes">Throwaway code that answers one question: one HTML file for logic, or a route with variants for a screen, a shared switcher component and one command to run it. When done, a commit on a throwaway branch and a comment on the issue that points to it and gives the verdict. The winning decision goes into the real code. <br><em>Lab note.</em> Lab 2 asks it only to commit the page on a <code>prototype/</code> branch and to change no source file on main.</td><td data-label="Where it goes">Next to the module or page it is for. The branch stays out of main.</td><td data-label="Session">Day 2, 10:45</td></tr>
+  <tr><td><code>handoff</code></td><td data-label="What it creates or changes">A handoff document with a part named suggested skills. <br><em>Lab note.</em> In lab 3 you copy it to <code>..\handoff-lab3.md</code> yourself.</td><td data-label="Where it goes">The temp folder of the operating system, <code>%TEMP%</code> on Windows, not the workspace.</td><td data-label="Session">Day 2, 13:15</td></tr>
+  <tr><td><code>diagnosing-<wbr>bugs</code></td><td data-label="What it creates or changes">A feedback loop, such as a failing test or a script. Debug logs tagged <code>[DEBUG-...]</code>, removed at the end. A regression test, then the fix. The cause goes in the commit or pull request message.</td><td data-label="Where it goes">The repo, at the seam that reaches the bug. A copy of <code>scripts/hitl-loop.template.sh</code> only when a person must click.</td><td data-label="Session">Day 2, 15:00</td></tr>
+  <tr><td><code>pr</code></td><td data-label="What it creates or changes">The text of a pull request body, with Summary, Evidence and Merge Danger. It does not open the pull request. <br><em>Lab note.</em> In labs 3 and 4 you ask it to save the body in a file: <code>..\lab3-pr-body.md</code> and <code>..\fix-pr-body.md</code>.</td><td data-label="Where it goes">The body of your pull request.</td><td data-label="Session">Day 2, 15:00<br>Day 3, 09:00</td></tr>
+  </tbody>
+</table>
+
+<section class="files">
+<h2 id="files">Skills and their files</h2>
+<p>Skills pass work to each other through files. One skill writes a file, and a later skill reads it. These maps show which skill writes each file and which skills read it. They come in three parts: setup and agent config, the domain docs, and the work items. Source code, tests and commits are left out. The table <a href="#assets">What each skill creates</a> covers them.</p>
+<ul>
+  <li><svg width="34" height="20" viewBox="0 0 34 20" aria-hidden="true"><path d="M1,1 H26 L33,8 V19 H1 Z" fill="#e4eef9" stroke="#1d5fa8" stroke-width="1.5"/><path d="M26,1 V8 H33" fill="none" stroke="#1d5fa8" stroke-width="1"/></svg><svg width="34" height="20" viewBox="0 0 34 20" aria-hidden="true"><path d="M1,1 H26 L33,8 V19 H1 Z" fill="#e2f1e7" stroke="#2c6e49" stroke-width="1.5"/><path d="M26,1 V8 H33" fill="none" stroke="#2c6e49" stroke-width="1"/></svg><svg width="34" height="20" viewBox="0 0 34 20" aria-hidden="true"><path d="M1,1 H26 L33,8 V19 H1 Z" fill="#efe7f7" stroke="#6b3fa0" stroke-width="1.5"/><path d="M26,1 V8 H33" fill="none" stroke="#6b3fa0" stroke-width="1"/></svg> A file, coloured by the day the course first teaches a skill that creates it: blue for Day 1, green for Day 2, purple for Day 3.</li>
+  <li><svg width="34" height="20" viewBox="0 0 34 20" aria-hidden="true"><path d="M1,1 H26 L33,8 V19 H1 Z" fill="#ffffff" stroke="#566170" stroke-width="1.5" stroke-dasharray="4 3"/><path d="M26,1 V8 H33" fill="none" stroke="#566170" stroke-width="1"/></svg> A file that no skill of the course creates. You or the repo bring it.</li>
+  <li><svg width="40" height="18" viewBox="0 0 40 18" aria-hidden="true"><defs><marker id="fk-mw" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker></defs><path d="M1,9 H38" fill="none" stroke="#1c2430" stroke-width="2.4" marker-end="url(#fk-mw)"/></svg> Writes or changes. The line is thick, solid and dark, with a filled head. It runs from the skill to the file.</li>
+  <li><svg width="40" height="18" viewBox="0 0 40 18" aria-hidden="true"><defs><marker id="fk-mr" viewBox="0 0 12 12" refX="10.5" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1.5,1.5 L10.5,6 L1.5,10.5" fill="none" stroke="#c05a1c" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></marker></defs><path d="M1,9 H38" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fk-mr)"/></svg> Read by a skill. The line is thin, dashed and orange, with an open head. It also runs from the skill to the file. A skill that reads and writes a file shows on both sides, with one arrow of each kind.</li>
+  <li><svg width="40" height="18" viewBox="0 0 40 18" aria-hidden="true"><defs><marker id="fk-mx" viewBox="0 0 12 12" refX="10.5" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1.5,1.5 L10.5,6 L1.5,10.5" fill="none" stroke="#566170" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></marker></defs><path d="M1,9 H38" fill="none" stroke="#566170" stroke-width="2" stroke-dasharray="0.1 4" stroke-linecap="round" marker-end="url(#fk-mx)"/></svg> Read by a reader that is not a skill, such as a person, a fresh agent or a rule. The line is grey and dotted, with an open head. It runs from the reader to the file. A rule line stands for every skill that follows the rule. Every agent session loads <code>CLAUDE.md</code> or <code>AGENTS.md</code>. Its <code>## Agent skills</code> block points to the <code>docs/agents</code> files, and <code>docs/agents/domain.md</code> tells each skill that explores the code to read the glossary and the decision records first.</li>
+</ul>
+<h3 id="fm-setup">Setup and agent config</h3>
+<p class="hx-hint" hidden>Point at a skill or a file, or tap it, to see only what it connects to.</p>
+<svg id="fm-setup-map" data-hx viewBox="0 0 520 432" class="file-map" role="img" aria-labelledby="fm-setup-t fm-setup-d" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif">
+<title id="fm-setup-t">Files map: setup and agent config</title>
+<desc id="fm-setup-d">setup-matt-pocock-skills writes CLAUDE.md or AGENTS.md. setup-matt-pocock-skills writes docs/agents/issue-tracker.md. setup-matt-pocock-skills writes docs/agents/triage-labels.md. setup-matt-pocock-skills writes docs/agents/domain.md. Every agent session reads CLAUDE.md or AGENTS.md. setup-matt-pocock-skills reads CLAUDE.md or AGENTS.md. setup-matt-pocock-skills reads docs/agents/issue-tracker.md. setup-matt-pocock-skills reads docs/agents/triage-labels.md. setup-matt-pocock-skills reads docs/agents/domain.md. retro reads CLAUDE.md or AGENTS.md. retro reads CODING_STANDARDS.md or CONTRIBUTING.md. retro reads session logs. triage reads docs/agents/issue-tracker.md. triage reads docs/agents/triage-labels.md. to-spec reads docs/agents/issue-tracker.md. to-spec reads docs/agents/triage-labels.md. to-tickets reads docs/agents/issue-tracker.md. to-tickets reads docs/agents/triage-labels.md. implement-spec reads docs/agents/issue-tracker.md. code-review reads docs/agents/issue-tracker.md. code-review reads CODING_STANDARDS.md or CONTRIBUTING.md.</desc>
+<defs><marker id="fm-setup-mw" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="fm-setup-mr" viewBox="0 0 12 12" refX="10.5" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1.5,1.5 L10.5,6 L1.5,10.5" fill="none" stroke="#c05a1c" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></marker><marker id="fm-setup-mx" viewBox="0 0 12 12" refX="10.5" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1.5,1.5 L10.5,6 L1.5,10.5" fill="none" stroke="#566170" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></marker></defs>
+<text x="70" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="#566170">Writes or changes</text>
+<text x="260" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="#566170">Files</text>
+<text x="450" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="#566170">Reads</text>
+<path data-from="s-setup-matt-pocock-skills" data-to="f-agent-instructions" d="M132.0,222.8 C158.0,222.8 158.0,68.0 184.0,68.0" fill="none" stroke="#1c2430" stroke-width="2.4" marker-end="url(#fm-setup-mw)"/>
+<path data-from="s-setup-matt-pocock-skills" data-to="f-issue-tracker-config" d="M132.0,228.4 C158.0,228.4 158.0,136.0 184.0,136.0" fill="none" stroke="#1c2430" stroke-width="2.4" marker-end="url(#fm-setup-mw)"/>
+<path data-from="s-setup-matt-pocock-skills" data-to="f-triage-label-names" d="M132.0,234.1 C158.0,234.1 158.0,204.0 184.0,204.0" fill="none" stroke="#1c2430" stroke-width="2.4" marker-end="url(#fm-setup-mw)"/>
+<path data-from="s-setup-matt-pocock-skills" data-to="f-domain-docs-rule" d="M132.0,239.7 C158.0,239.7 158.0,272.0 184.0,272.0" fill="none" stroke="#1c2430" stroke-width="2.4" marker-end="url(#fm-setup-mw)"/>
+<path data-from="r-every-agent-session" data-to="f-agent-instructions" d="M388.0,80.2 C361.0,80.2 361.0,58.0 336.0,58.0" fill="none" stroke="#566170" stroke-width="2" stroke-dasharray="0.1 4" stroke-linecap="round" marker-end="url(#fm-setup-mx)"/>
+<path data-from="s-setup-matt-pocock-skills" data-to="f-agent-instructions" d="M388.0,127.1 C361.0,127.1 361.0,68.0 336.0,68.0" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-setup-mr)"/>
+<path data-from="s-setup-matt-pocock-skills" data-to="f-issue-tracker-config" d="M388.0,132.7 C361.0,132.7 361.0,121.7 336.0,121.7" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-setup-mr)"/>
+<path data-from="s-setup-matt-pocock-skills" data-to="f-triage-label-names" d="M388.0,138.3 C361.0,138.3 361.0,192.0 336.0,192.0" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-setup-mr)"/>
+<path data-from="s-setup-matt-pocock-skills" data-to="f-domain-docs-rule" d="M388.0,143.9 C361.0,143.9 361.0,272.0 336.0,272.0" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-setup-mr)"/>
+<path data-from="s-retro" data-to="f-agent-instructions" d="M388.0,180.4 C361.0,180.4 361.0,78.0 336.0,78.0" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-setup-mr)"/>
+<path data-from="s-retro" data-to="f-coding-standards" d="M388.0,184.0 C361.0,184.0 361.0,333.3 336.0,333.3" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-setup-mr)"/>
+<path data-from="s-retro" data-to="f-session-logs" d="M388.0,187.6 C361.0,187.6 361.0,401.2 336.0,401.2" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-setup-mr)"/>
+<path data-from="s-triage" data-to="f-issue-tracker-config" d="M388.0,222.6 C361.0,222.6 361.0,127.4 336.0,127.4" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-setup-mr)"/>
+<path data-from="s-triage" data-to="f-triage-label-names" d="M388.0,227.4 C361.0,227.4 361.0,200.0 336.0,200.0" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-setup-mr)"/>
+<path data-from="s-to-spec" data-to="f-issue-tracker-config" d="M388.0,263.6 C361.0,263.6 361.0,133.1 336.0,133.1" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-setup-mr)"/>
+<path data-from="s-to-spec" data-to="f-triage-label-names" d="M388.0,268.4 C361.0,268.4 361.0,208.0 336.0,208.0" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-setup-mr)"/>
+<path data-from="s-to-tickets" data-to="f-issue-tracker-config" d="M388.0,304.6 C361.0,304.6 361.0,138.9 336.0,138.9" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-setup-mr)"/>
+<path data-from="s-to-tickets" data-to="f-triage-label-names" d="M388.0,309.4 C361.0,309.4 361.0,216.0 336.0,216.0" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-setup-mr)"/>
+<path data-from="s-implement-spec" data-to="f-issue-tracker-config" d="M388.0,348.0 C361.0,348.0 361.0,144.6 336.0,144.6" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-setup-mr)"/>
+<path data-from="s-code-review" data-to="f-issue-tracker-config" d="M388.0,386.6 C361.0,386.6 361.0,150.3 336.0,150.3" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-setup-mr)"/>
+<path data-from="s-code-review" data-to="f-coding-standards" d="M388.0,391.4 C361.0,391.4 361.0,346.7 336.0,346.7" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-setup-mr)"/>
+<g data-node="s-setup-matt-pocock-skills">
+<rect x="8" y="209.2" width="124" height="44.0" rx="5" fill="#1d5fa8" stroke="#1d5fa8" stroke-width="2"/>
+<text x="70.0" y="226.8" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">setup-matt-pocock-</text>
+<text x="70.0" y="241.8" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">skills</text>
+</g>
+<g data-node="f-agent-instructions">
+<path d="M185,40.0 H326 L335,49.0 V96.0 H185 Z" fill="#e4eef9" stroke="#1d5fa8" stroke-width="2"/>
+<path d="M326,40.0 V49.0 H335" fill="none" stroke="#1d5fa8" stroke-width="1.25"/>
+<text x="260.0" y="57.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c2430">Agent instructions</text>
+<text x="260.0" y="71.0" text-anchor="middle" font-size="11" font-family="Consolas, Menlo, monospace" fill="#3a4452">CLAUDE.md</text>
+<text x="260.0" y="84.5" text-anchor="middle" font-size="11" font-family="Consolas, Menlo, monospace" fill="#3a4452">or AGENTS.md</text>
+</g>
+<g data-node="f-issue-tracker-config">
+<path d="M185,108.0 H326 L335,117.0 V164.0 H185 Z" fill="#e4eef9" stroke="#1d5fa8" stroke-width="2"/>
+<path d="M326,108.0 V117.0 H335" fill="none" stroke="#1d5fa8" stroke-width="1.25"/>
+<text x="260.0" y="125.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c2430">Issue tracker config</text>
+<text x="260.0" y="139.0" text-anchor="middle" font-size="11" font-family="Consolas, Menlo, monospace" fill="#3a4452">docs/agents/</text>
+<text x="260.0" y="152.5" text-anchor="middle" font-size="11" font-family="Consolas, Menlo, monospace" fill="#3a4452">issue-tracker.md</text>
+</g>
+<g data-node="f-triage-label-names">
+<path d="M185,176.0 H326 L335,185.0 V232.0 H185 Z" fill="#e4eef9" stroke="#1d5fa8" stroke-width="2"/>
+<path d="M326,176.0 V185.0 H335" fill="none" stroke="#1d5fa8" stroke-width="1.25"/>
+<text x="260.0" y="193.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c2430">Triage label names</text>
+<text x="260.0" y="207.0" text-anchor="middle" font-size="11" font-family="Consolas, Menlo, monospace" fill="#3a4452">docs/agents/</text>
+<text x="260.0" y="220.5" text-anchor="middle" font-size="11" font-family="Consolas, Menlo, monospace" fill="#3a4452">triage-labels.md</text>
+</g>
+<g data-node="f-domain-docs-rule">
+<path d="M185,244.0 H326 L335,253.0 V300.0 H185 Z" fill="#e4eef9" stroke="#1d5fa8" stroke-width="2"/>
+<path d="M326,244.0 V253.0 H335" fill="none" stroke="#1d5fa8" stroke-width="1.25"/>
+<text x="260.0" y="261.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c2430">Domain docs rule</text>
+<text x="260.0" y="275.0" text-anchor="middle" font-size="11" font-family="Consolas, Menlo, monospace" fill="#3a4452">docs/agents/</text>
+<text x="260.0" y="288.5" text-anchor="middle" font-size="11" font-family="Consolas, Menlo, monospace" fill="#3a4452">domain.md</text>
+</g>
+<g data-node="f-coding-standards">
+<path d="M185,312.0 H326 L335,321.0 V368.0 H185 Z" fill="#ffffff" stroke="#566170" stroke-width="1.5" stroke-dasharray="4 3"/>
+<path d="M326,312.0 V321.0 H335" fill="none" stroke="#566170" stroke-width="1.25"/>
+<text x="260.0" y="329.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c2430">Coding standards</text>
+<text x="260.0" y="343.0" text-anchor="middle" font-size="11" font-family="Consolas, Menlo, monospace" fill="#3a4452">CODING_STANDARDS.md</text>
+<text x="260.0" y="356.5" text-anchor="middle" font-size="11" font-family="Consolas, Menlo, monospace" fill="#3a4452">or CONTRIBUTING.md</text>
+</g>
+<g data-node="f-session-logs">
+<path d="M185,380.0 H326 L335,389.0 V422.5 H185 Z" fill="#ffffff" stroke="#566170" stroke-width="1.5" stroke-dasharray="4 3"/>
+<path d="M326,380.0 V389.0 H335" fill="none" stroke="#566170" stroke-width="1.25"/>
+<text x="260.0" y="397.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c2430">Session logs</text>
+<text x="260.0" y="411.0" text-anchor="middle" font-size="11.5" font-style="italic" fill="#3a4452">on this machine</text>
+</g>
+<g data-node="r-every-agent-session">
+<rect x="388" y="59.0" width="124" height="42.5" rx="5.0" fill="#f4f5f7" stroke="#566170" stroke-dasharray="0.1 4" stroke-linecap="round" stroke-width="2"/>
+<text x="450.0" y="76.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c2430">Every agent session</text>
+<text x="450.0" y="90.0" text-anchor="middle" font-size="11.5" font-style="italic" fill="#566170">loads it into context</text>
+</g>
+<g data-node="s-setup-matt-pocock-skills">
+<rect x="388" y="113.5" width="124" height="44.0" rx="5" fill="#1d5fa8" stroke="#1d5fa8" stroke-width="2"/>
+<text x="450.0" y="131.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">setup-matt-pocock-</text>
+<text x="450.0" y="146.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">skills</text>
+</g>
+<g data-node="s-retro">
+<rect x="388" y="169.5" width="124" height="29.0" rx="5" fill="#6b3fa0" stroke="#6b3fa0" stroke-width="2"/>
+<text x="450.0" y="187.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">retro</text>
+</g>
+<g data-node="s-triage">
+<rect x="388" y="210.5" width="124" height="29.0" rx="5" fill="#1d5fa8" stroke="#1d5fa8" stroke-width="2"/>
+<text x="450.0" y="228.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">triage</text>
+</g>
+<g data-node="s-to-spec">
+<rect x="388" y="251.5" width="124" height="29.0" rx="5" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/>
+<text x="450.0" y="269.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">to-spec</text>
+</g>
+<g data-node="s-to-tickets">
+<rect x="388" y="292.5" width="124" height="29.0" rx="5" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/>
+<text x="450.0" y="310.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">to-tickets</text>
+</g>
+<g data-node="s-implement-spec">
+<rect x="388" y="333.5" width="124" height="29.0" rx="5" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/>
+<text x="450.0" y="351.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">implement-spec</text>
+</g>
+<g data-node="s-code-review">
+<rect x="388" y="374.5" width="124" height="29.0" rx="5" fill="#6b3fa0" stroke="#6b3fa0" stroke-width="2"/>
+<text x="450.0" y="392.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">code-review</text>
+</g>
+</svg>
+<h3 id="fm-domain">Domain docs</h3>
+<p class="hx-hint" hidden>Point at a skill or a file, or tap it, to see only what it connects to.</p>
+<svg id="fm-domain-map" data-hx viewBox="0 0 520 561" class="file-map" role="img" aria-labelledby="fm-domain-t fm-domain-d" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif">
+<title id="fm-domain-t">Files map: domain docs</title>
+<desc id="fm-domain-d">domain-modeling writes GLOSSARY.md. domain-modeling writes docs/adr/NNNN-slug.md. grill-with-docs writes GLOSSARY.md. grill-with-docs writes docs/adr/NNNN-slug.md. triage writes GLOSSARY.md. triage writes docs/adr/NNNN-slug.md. improve-codebase-architecture writes GLOSSARY.md. improve-codebase-architecture writes docs/adr/NNNN-slug.md. setup-matt-pocock-skills writes CONTEXT.md and CONTEXT-MAP.md. setup-matt-pocock-skills renames CONTEXT.md to GLOSSARY.md. setup-matt-pocock-skills renames CONTEXT-MAP.md to GLOSSARY-MAP.md. Any skill that explores the code, by the rule in docs/agents/domain.md reads GLOSSARY.md. Any skill that explores the code, by the rule in docs/agents/domain.md reads GLOSSARY-MAP.md. Any skill that explores the code, by the rule in docs/agents/domain.md reads docs/adr/NNNN-slug.md. domain-modeling reads GLOSSARY.md. domain-modeling reads GLOSSARY-MAP.md. domain-modeling reads docs/adr/NNNN-slug.md. codebase-design reads GLOSSARY.md. pr reads GLOSSARY.md. triage reads GLOSSARY.md. triage reads docs/adr/NNNN-slug.md. improve-codebase-architecture reads GLOSSARY.md. improve-codebase-architecture reads docs/adr/NNNN-slug.md. to-spec reads GLOSSARY.md. to-spec reads docs/adr/NNNN-slug.md. to-tickets reads GLOSSARY.md. to-tickets reads docs/adr/NNNN-slug.md. tdd reads GLOSSARY.md. tdd reads docs/adr/NNNN-slug.md. diagnosing-bugs reads GLOSSARY.md. diagnosing-bugs reads docs/adr/NNNN-slug.md. setup-matt-pocock-skills reads GLOSSARY.md. setup-matt-pocock-skills reads GLOSSARY-MAP.md. setup-matt-pocock-skills reads docs/adr/NNNN-slug.md. setup-matt-pocock-skills reads CONTEXT.md and CONTEXT-MAP.md.</desc>
+<defs><marker id="fm-domain-mw" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="fm-domain-mr" viewBox="0 0 12 12" refX="10.5" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1.5,1.5 L10.5,6 L1.5,10.5" fill="none" stroke="#c05a1c" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></marker><marker id="fm-domain-mx" viewBox="0 0 12 12" refX="10.5" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1.5,1.5 L10.5,6 L1.5,10.5" fill="none" stroke="#566170" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></marker></defs>
+<text x="70" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="#566170">Writes or changes</text>
+<text x="260" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="#566170">Files</text>
+<text x="450" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="#566170">Reads</text>
+<path data-from="s-domain-modeling" data-to="f-glossary" d="M132.0,196.1 C158.0,196.1 158.0,177.4 184.0,177.4" fill="none" stroke="#1c2430" stroke-width="2.4" marker-end="url(#fm-domain-mw)"/>
+<path data-from="s-domain-modeling" data-to="f-decision-records" d="M132.0,200.9 C158.0,200.9 158.0,313.4 184.0,313.4" fill="none" stroke="#1c2430" stroke-width="2.4" marker-end="url(#fm-domain-mw)"/>
+<path data-from="s-grill-with-docs" data-to="f-glossary" d="M132.0,237.1 C158.0,237.1 158.0,188.2 184.0,188.2" fill="none" stroke="#1c2430" stroke-width="2.4" marker-end="url(#fm-domain-mw)"/>
+<path data-from="s-grill-with-docs" data-to="f-decision-records" d="M132.0,241.9 C158.0,241.9 158.0,324.1 184.0,324.1" fill="none" stroke="#1c2430" stroke-width="2.4" marker-end="url(#fm-domain-mw)"/>
+<path data-from="s-triage" data-to="f-glossary" d="M132.0,278.1 C158.0,278.1 158.0,198.8 184.0,198.8" fill="none" stroke="#1c2430" stroke-width="2.4" marker-end="url(#fm-domain-mw)"/>
+<path data-from="s-triage" data-to="f-decision-records" d="M132.0,282.9 C158.0,282.9 158.0,334.9 184.0,334.9" fill="none" stroke="#1c2430" stroke-width="2.4" marker-end="url(#fm-domain-mw)"/>
+<path data-from="s-improve-codebase-architecture" data-to="f-glossary" d="M132.0,324.3 C158.0,324.3 158.0,209.6 184.0,209.6" fill="none" stroke="#1c2430" stroke-width="2.4" marker-end="url(#fm-domain-mw)"/>
+<path data-from="s-improve-codebase-architecture" data-to="f-decision-records" d="M132.0,333.7 C158.0,333.7 158.0,345.6 184.0,345.6" fill="none" stroke="#1c2430" stroke-width="2.4" marker-end="url(#fm-domain-mw)"/>
+<path data-from="s-setup-matt-pocock-skills" data-to="f-glossary" d="M132.0,373.0 C158.0,373.0 158.0,220.4 184.0,220.4" fill="none" stroke="#1c2430" stroke-width="2.4" marker-end="url(#fm-domain-mw)"/>
+<path data-from="s-setup-matt-pocock-skills" data-to="f-glossary-map" d="M132.0,379.0 C158.0,379.0 158.0,261.5 184.0,261.5" fill="none" stroke="#1c2430" stroke-width="2.4" marker-end="url(#fm-domain-mw)"/>
+<path data-from="s-setup-matt-pocock-skills" data-to="f-legacy-names" d="M132.0,385.0 C158.0,385.0 158.0,404.2 184.0,404.2" fill="none" stroke="#1c2430" stroke-width="2.4" marker-end="url(#fm-domain-mw)"/>
+<path data-from="r-any-skill-that-explores-the-code" data-to="f-glossary" d="M388.0,61.8 C361.0,61.8 361.0,171.2 336.0,171.2" fill="none" stroke="#566170" stroke-width="2" stroke-dasharray="0.1 4" stroke-linecap="round" marker-end="url(#fm-domain-mx)"/>
+<path data-from="r-any-skill-that-explores-the-code" data-to="f-glossary-map" d="M388.0,75.5 C361.0,75.5 361.0,254.9 336.0,254.9" fill="none" stroke="#566170" stroke-width="2" stroke-dasharray="0.1 4" stroke-linecap="round" marker-end="url(#fm-domain-mx)"/>
+<path data-from="r-any-skill-that-explores-the-code" data-to="f-decision-records" d="M388.0,89.2 C361.0,89.2 361.0,308.1 336.0,308.1" fill="none" stroke="#566170" stroke-width="2" stroke-dasharray="0.1 4" stroke-linecap="round" marker-end="url(#fm-domain-mx)"/>
+<path data-from="s-domain-modeling" data-to="f-glossary" d="M388.0,133.9 C361.0,133.9 361.0,175.7 336.0,175.7" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-domain-mr)"/>
+<path data-from="s-domain-modeling" data-to="f-glossary-map" d="M388.0,137.5 C361.0,137.5 361.0,261.5 336.0,261.5" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-domain-mr)"/>
+<path data-from="s-domain-modeling" data-to="f-decision-records" d="M388.0,141.1 C361.0,141.1 361.0,313.4 336.0,313.4" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-domain-mr)"/>
+<path data-from="s-codebase-design" data-to="f-glossary" d="M388.0,178.5 C361.0,178.5 361.0,180.1 336.0,180.1" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-domain-mr)"/>
+<path data-from="s-pr" data-to="f-glossary" d="M388.0,219.5 C361.0,219.5 361.0,184.6 336.0,184.6" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-domain-mr)"/>
+<path data-from="s-triage" data-to="f-glossary" d="M388.0,258.1 C361.0,258.1 361.0,189.0 336.0,189.0" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-domain-mr)"/>
+<path data-from="s-triage" data-to="f-decision-records" d="M388.0,262.9 C361.0,262.9 361.0,318.8 336.0,318.8" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-domain-mr)"/>
+<path data-from="s-improve-codebase-architecture" data-to="f-glossary" d="M388.0,304.3 C361.0,304.3 361.0,193.5 336.0,193.5" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-domain-mr)"/>
+<path data-from="s-improve-codebase-architecture" data-to="f-decision-records" d="M388.0,313.7 C361.0,313.7 361.0,324.1 336.0,324.1" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-domain-mr)"/>
+<path data-from="s-to-spec" data-to="f-glossary" d="M388.0,355.1 C361.0,355.1 361.0,198.0 336.0,198.0" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-domain-mr)"/>
+<path data-from="s-to-spec" data-to="f-decision-records" d="M388.0,359.9 C361.0,359.9 361.0,329.5 336.0,329.5" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-domain-mr)"/>
+<path data-from="s-to-tickets" data-to="f-glossary" d="M388.0,396.1 C361.0,396.1 361.0,202.4 336.0,202.4" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-domain-mr)"/>
+<path data-from="s-to-tickets" data-to="f-decision-records" d="M388.0,400.9 C361.0,400.9 361.0,334.9 336.0,334.9" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-domain-mr)"/>
+<path data-from="s-tdd" data-to="f-glossary" d="M388.0,437.1 C361.0,437.1 361.0,206.9 336.0,206.9" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-domain-mr)"/>
+<path data-from="s-tdd" data-to="f-decision-records" d="M388.0,441.9 C361.0,441.9 361.0,340.2 336.0,340.2" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-domain-mr)"/>
+<path data-from="s-diagnosing-bugs" data-to="f-glossary" d="M388.0,478.1 C361.0,478.1 361.0,211.3 336.0,211.3" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-domain-mr)"/>
+<path data-from="s-diagnosing-bugs" data-to="f-decision-records" d="M388.0,482.9 C361.0,482.9 361.0,345.6 336.0,345.6" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-domain-mr)"/>
+<path data-from="s-setup-matt-pocock-skills" data-to="f-glossary" d="M388.0,520.6 C361.0,520.6 361.0,215.8 336.0,215.8" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-domain-mr)"/>
+<path data-from="s-setup-matt-pocock-skills" data-to="f-glossary-map" d="M388.0,526.2 C361.0,526.2 361.0,268.1 336.0,268.1" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-domain-mr)"/>
+<path data-from="s-setup-matt-pocock-skills" data-to="f-decision-records" d="M388.0,531.8 C361.0,531.8 361.0,350.9 336.0,350.9" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-domain-mr)"/>
+<path data-from="s-setup-matt-pocock-skills" data-to="f-legacy-names" d="M388.0,537.4 C361.0,537.4 361.0,404.2 336.0,404.2" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-domain-mr)"/>
+<g data-node="s-domain-modeling">
+<rect x="8" y="184.0" width="124" height="29.0" rx="5" fill="#1d5fa8" stroke="#1d5fa8" stroke-width="2"/>
+<text x="70.0" y="201.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">domain-modeling</text>
+</g>
+<g data-node="s-grill-with-docs">
+<rect x="8" y="225.0" width="124" height="29.0" rx="5" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/>
+<text x="70.0" y="242.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">grill-with-docs</text>
+</g>
+<g data-node="s-triage">
+<rect x="8" y="266.0" width="124" height="29.0" rx="5" fill="#1d5fa8" stroke="#1d5fa8" stroke-width="2"/>
+<text x="70.0" y="283.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">triage</text>
+</g>
+<g data-node="s-improve-codebase-architecture">
+<rect x="8" y="307.0" width="124" height="44.0" rx="5" fill="#6b3fa0" stroke="#6b3fa0" stroke-width="2"/>
+<text x="70.0" y="324.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">improve-codebase-</text>
+<text x="70.0" y="339.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">architecture</text>
+</g>
+<g data-node="s-setup-matt-pocock-skills">
+<rect x="8" y="363.0" width="124" height="44.0" rx="5" fill="#1d5fa8" stroke="#1d5fa8" stroke-width="2"/>
+<text x="70.0" y="380.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">setup-matt-pocock-</text>
+<text x="70.0" y="395.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">skills</text>
+</g>
+<g data-node="f-glossary">
+<path d="M185,158.8 H326 L335,167.8 V228.2 H185 Z" fill="#e4eef9" stroke="#1d5fa8" stroke-width="2"/>
+<path d="M326,158.8 V167.8 H335" fill="none" stroke="#1d5fa8" stroke-width="1.25"/>
+<text x="260.0" y="176.2" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c2430">Glossary</text>
+<text x="260.0" y="189.8" text-anchor="middle" font-size="11" font-family="Consolas, Menlo, monospace" fill="#3a4452">GLOSSARY.md</text>
+<text x="260.0" y="203.2" text-anchor="middle" font-size="11.5" font-style="italic" fill="#3a4452">at the root, or one</text>
+<text x="260.0" y="216.8" text-anchor="middle" font-size="11.5" font-style="italic" fill="#3a4452">for each context</text>
+</g>
+<g data-node="f-glossary-map">
+<path d="M185,240.2 H326 L335,249.2 V282.8 H185 Z" fill="#ffffff" stroke="#566170" stroke-width="1.5" stroke-dasharray="4 3"/>
+<path d="M326,240.2 V249.2 H335" fill="none" stroke="#566170" stroke-width="1.25"/>
+<text x="260.0" y="257.8" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c2430">Glossary map</text>
+<text x="260.0" y="271.2" text-anchor="middle" font-size="11" font-family="Consolas, Menlo, monospace" fill="#3a4452">GLOSSARY-MAP.md</text>
+</g>
+<g data-node="f-decision-records">
+<path d="M185,294.8 H326 L335,303.8 V364.2 H185 Z" fill="#e4eef9" stroke="#1d5fa8" stroke-width="2"/>
+<path d="M326,294.8 V303.8 H335" fill="none" stroke="#1d5fa8" stroke-width="1.25"/>
+<text x="260.0" y="312.2" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c2430">Decision records</text>
+<text x="260.0" y="325.8" text-anchor="middle" font-size="11" font-family="Consolas, Menlo, monospace" fill="#3a4452">docs/adr/</text>
+<text x="260.0" y="339.2" text-anchor="middle" font-size="11" font-family="Consolas, Menlo, monospace" fill="#3a4452">NNNN-slug.md</text>
+<text x="260.0" y="352.8" text-anchor="middle" font-size="11.5" font-style="italic" fill="#3a4452">numbered in order</text>
+</g>
+<g data-node="f-legacy-names">
+<path d="M185,376.2 H326 L335,385.2 V432.2 H185 Z" fill="#ffffff" stroke="#566170" stroke-width="1.5" stroke-dasharray="4 3"/>
+<path d="M326,376.2 V385.2 H335" fill="none" stroke="#566170" stroke-width="1.25"/>
+<text x="260.0" y="393.8" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c2430">Legacy names</text>
+<text x="260.0" y="407.2" text-anchor="middle" font-size="11" font-family="Consolas, Menlo, monospace" fill="#3a4452">CONTEXT.md and</text>
+<text x="260.0" y="420.8" text-anchor="middle" font-size="11" font-family="Consolas, Menlo, monospace" fill="#3a4452">CONTEXT-MAP.md</text>
+</g>
+<g data-node="r-any-skill-that-explores-the-code">
+<rect x="388" y="40.0" width="124" height="71.0" rx="5.0" fill="#f4f5f7" stroke="#566170" stroke-dasharray="0.1 4" stroke-linecap="round" stroke-width="2"/>
+<text x="450.0" y="57.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c2430">Any skill that</text>
+<text x="450.0" y="72.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c2430">explores the code</text>
+<text x="450.0" y="86.0" text-anchor="middle" font-size="11.5" font-style="italic" fill="#566170">by the rule in</text>
+<text x="450.0" y="99.5" text-anchor="middle" font-size="11" font-family="Consolas, Menlo, monospace" fill="#566170">domain.md</text>
+</g>
+<g data-node="s-domain-modeling">
+<rect x="388" y="123.0" width="124" height="29.0" rx="5" fill="#1d5fa8" stroke="#1d5fa8" stroke-width="2"/>
+<text x="450.0" y="140.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">domain-modeling</text>
+</g>
+<g data-node="s-codebase-design">
+<rect x="388" y="164.0" width="124" height="29.0" rx="5" fill="#1d5fa8" stroke="#1d5fa8" stroke-width="2"/>
+<text x="450.0" y="181.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">codebase-design</text>
+</g>
+<g data-node="s-pr">
+<rect x="388" y="205.0" width="124" height="29.0" rx="5" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/>
+<text x="450.0" y="222.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">pr</text>
+</g>
+<g data-node="s-triage">
+<rect x="388" y="246.0" width="124" height="29.0" rx="5" fill="#1d5fa8" stroke="#1d5fa8" stroke-width="2"/>
+<text x="450.0" y="263.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">triage</text>
+</g>
+<g data-node="s-improve-codebase-architecture">
+<rect x="388" y="287.0" width="124" height="44.0" rx="5" fill="#6b3fa0" stroke="#6b3fa0" stroke-width="2"/>
+<text x="450.0" y="304.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">improve-codebase-</text>
+<text x="450.0" y="319.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">architecture</text>
+</g>
+<g data-node="s-to-spec">
+<rect x="388" y="343.0" width="124" height="29.0" rx="5" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/>
+<text x="450.0" y="360.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">to-spec</text>
+</g>
+<g data-node="s-to-tickets">
+<rect x="388" y="384.0" width="124" height="29.0" rx="5" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/>
+<text x="450.0" y="401.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">to-tickets</text>
+</g>
+<g data-node="s-tdd">
+<rect x="388" y="425.0" width="124" height="29.0" rx="5" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/>
+<text x="450.0" y="442.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">tdd</text>
+</g>
+<g data-node="s-diagnosing-bugs">
+<rect x="388" y="466.0" width="124" height="29.0" rx="5" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/>
+<text x="450.0" y="483.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">diagnosing-bugs</text>
+</g>
+<g data-node="s-setup-matt-pocock-skills">
+<rect x="388" y="507.0" width="124" height="44.0" rx="5" fill="#1d5fa8" stroke="#1d5fa8" stroke-width="2"/>
+<text x="450.0" y="524.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">setup-matt-pocock-</text>
+<text x="450.0" y="539.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">skills</text>
+</g>
+</svg>
+<h3 id="fm-work">Work items and reports</h3>
+<p class="hx-hint" hidden>Point at a skill or a file, or tap it, to see only what it connects to.</p>
+<svg id="fm-work-map" data-hx viewBox="0 0 520 514" class="file-map" role="img" aria-labelledby="fm-work-t fm-work-d" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif">
+<title id="fm-work-t">Files map: work items and reports</title>
+<desc id="fm-work-d">to-spec writes the spec. to-tickets writes the tickets and issues. triage writes the tickets and issues. triage writes .out-of-scope/&lt;concept&gt;.md. prototype writes the tickets and issues. prototype writes the prototype branch. implement-spec writes the tickets and issues. implement-spec writes the exploration notes. improve-codebase-architecture writes the architecture report. handoff writes the handoff document. to-spec reads the prototype branch. to-tickets reads the spec. to-tickets reads the prototype branch. to-tickets reads the tickets and issues. implement reads the spec. implement reads the tickets and issues. implement-spec reads the spec. implement-spec reads the tickets and issues. implement-spec reads the exploration notes. code-review reads the spec. code-review reads the tickets and issues. triage reads the tickets and issues. triage reads .out-of-scope/&lt;concept&gt;.md. you reads the architecture report. next reads the handoff document.</desc>
+<defs><marker id="fm-work-mw" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="fm-work-mr" viewBox="0 0 12 12" refX="10.5" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1.5,1.5 L10.5,6 L1.5,10.5" fill="none" stroke="#c05a1c" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></marker><marker id="fm-work-mx" viewBox="0 0 12 12" refX="10.5" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1.5,1.5 L10.5,6 L1.5,10.5" fill="none" stroke="#566170" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></marker></defs>
+<text x="70" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="#566170">Writes or changes</text>
+<text x="260" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="#566170">Files</text>
+<text x="450" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="#566170">Reads</text>
+<path data-from="s-to-spec" data-to="f-spec" d="M132.0,141.5 C158.0,141.5 158.0,74.8 184.0,74.8" fill="none" stroke="#1c2430" stroke-width="2.4" marker-end="url(#fm-work-mw)"/>
+<path data-from="s-to-tickets" data-to="f-tickets-and-issues" d="M132.0,182.5 C158.0,182.5 158.0,140.2 184.0,140.2" fill="none" stroke="#1c2430" stroke-width="2.4" marker-end="url(#fm-work-mw)"/>
+<path data-from="s-triage" data-to="f-tickets-and-issues" d="M132.0,221.1 C158.0,221.1 158.0,150.9 184.0,150.9" fill="none" stroke="#1c2430" stroke-width="2.4" marker-end="url(#fm-work-mw)"/>
+<path data-from="s-triage" data-to="f-out-of-scope-records" d="M132.0,225.9 C158.0,225.9 158.0,231.0 184.0,231.0" fill="none" stroke="#1c2430" stroke-width="2.4" marker-end="url(#fm-work-mw)"/>
+<path data-from="s-prototype" data-to="f-tickets-and-issues" d="M132.0,262.1 C158.0,262.1 158.0,161.6 184.0,161.6" fill="none" stroke="#1c2430" stroke-width="2.4" marker-end="url(#fm-work-mw)"/>
+<path data-from="s-prototype" data-to="f-prototype" d="M132.0,266.9 C158.0,266.9 158.0,292.2 184.0,292.2" fill="none" stroke="#1c2430" stroke-width="2.4" marker-end="url(#fm-work-mw)"/>
+<path data-from="s-implement-spec" data-to="f-tickets-and-issues" d="M132.0,303.1 C158.0,303.1 158.0,172.3 184.0,172.3" fill="none" stroke="#1c2430" stroke-width="2.4" marker-end="url(#fm-work-mw)"/>
+<path data-from="s-implement-spec" data-to="f-exploration-notes" d="M132.0,307.9 C158.0,307.9 158.0,346.8 184.0,346.8" fill="none" stroke="#1c2430" stroke-width="2.4" marker-end="url(#fm-work-mw)"/>
+<path data-from="s-improve-codebase-architecture" data-to="f-architecture-report" d="M132.0,354.0 C158.0,354.0 158.0,414.8 184.0,414.8" fill="none" stroke="#1c2430" stroke-width="2.4" marker-end="url(#fm-work-mw)"/>
+<path data-from="s-handoff" data-to="f-handoff-document" d="M132.0,402.5 C158.0,402.5 158.0,482.8 184.0,482.8" fill="none" stroke="#1c2430" stroke-width="2.4" marker-end="url(#fm-work-mw)"/>
+<path data-from="s-to-spec" data-to="f-prototype" d="M388.0,115.0 C361.0,115.0 361.0,287.8 336.0,287.8" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-work-mr)"/>
+<path data-from="s-to-tickets" data-to="f-spec" d="M388.0,153.6 C361.0,153.6 361.0,58.7 336.0,58.7" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-work-mr)"/>
+<path data-from="s-to-tickets" data-to="f-tickets-and-issues" d="M388.0,163.2 C361.0,163.2 361.0,134.5 336.0,134.5" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-work-mr)"/>
+<path data-from="s-to-tickets" data-to="f-prototype" d="M388.0,158.4 C361.0,158.4 361.0,296.7 336.0,296.7" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-work-mr)"/>
+<path data-from="s-implement" data-to="f-spec" d="M388.0,194.6 C361.0,194.6 361.0,69.4 336.0,69.4" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-work-mr)"/>
+<path data-from="s-implement" data-to="f-tickets-and-issues" d="M388.0,199.4 C361.0,199.4 361.0,140.2 336.0,140.2" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-work-mr)"/>
+<path data-from="s-implement-spec" data-to="f-spec" d="M388.0,234.4 C361.0,234.4 361.0,80.1 336.0,80.1" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-work-mr)"/>
+<path data-from="s-implement-spec" data-to="f-tickets-and-issues" d="M388.0,238.0 C361.0,238.0 361.0,150.9 336.0,150.9" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-work-mr)"/>
+<path data-from="s-implement-spec" data-to="f-exploration-notes" d="M388.0,241.6 C361.0,241.6 361.0,346.8 336.0,346.8" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-work-mr)"/>
+<path data-from="s-code-review" data-to="f-spec" d="M388.0,276.6 C361.0,276.6 361.0,90.8 336.0,90.8" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-work-mr)"/>
+<path data-from="s-code-review" data-to="f-tickets-and-issues" d="M388.0,281.4 C361.0,281.4 361.0,161.6 336.0,161.6" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-work-mr)"/>
+<path data-from="s-triage" data-to="f-tickets-and-issues" d="M388.0,317.6 C361.0,317.6 361.0,172.3 336.0,172.3" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-work-mr)"/>
+<path data-from="s-triage" data-to="f-out-of-scope-records" d="M388.0,322.4 C361.0,322.4 361.0,231.0 336.0,231.0" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#fm-work-mr)"/>
+<path data-from="r-you" data-to="f-architecture-report" d="M388.0,367.8 C361.0,367.8 361.0,414.8 336.0,414.8" fill="none" stroke="#566170" stroke-width="2" stroke-dasharray="0.1 4" stroke-linecap="round" marker-end="url(#fm-work-mx)"/>
+<path data-from="r-a-fresh-agent" data-to="f-handoff-document" d="M388.0,422.2 C361.0,422.2 361.0,482.8 336.0,482.8" fill="none" stroke="#566170" stroke-width="2" stroke-dasharray="0.1 4" stroke-linecap="round" marker-end="url(#fm-work-mx)"/>
+<g data-node="s-to-spec">
+<rect x="8" y="127.0" width="124" height="29.0" rx="5" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/>
+<text x="70.0" y="144.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">to-spec</text>
+</g>
+<g data-node="s-to-tickets">
+<rect x="8" y="168.0" width="124" height="29.0" rx="5" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/>
+<text x="70.0" y="185.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">to-tickets</text>
+</g>
+<g data-node="s-triage">
+<rect x="8" y="209.0" width="124" height="29.0" rx="5" fill="#1d5fa8" stroke="#1d5fa8" stroke-width="2"/>
+<text x="70.0" y="226.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">triage</text>
+</g>
+<g data-node="s-prototype">
+<rect x="8" y="250.0" width="124" height="29.0" rx="5" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/>
+<text x="70.0" y="267.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">prototype</text>
+</g>
+<g data-node="s-implement-spec">
+<rect x="8" y="291.0" width="124" height="29.0" rx="5" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/>
+<text x="70.0" y="308.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">implement-spec</text>
+</g>
+<g data-node="s-improve-codebase-architecture">
+<rect x="8" y="332.0" width="124" height="44.0" rx="5" fill="#6b3fa0" stroke="#6b3fa0" stroke-width="2"/>
+<text x="70.0" y="349.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">improve-codebase-</text>
+<text x="70.0" y="364.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">architecture</text>
+</g>
+<g data-node="s-handoff">
+<rect x="8" y="388.0" width="124" height="29.0" rx="5" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/>
+<text x="70.0" y="405.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">handoff</text>
+</g>
+<g data-node="f-spec">
+<path d="M185,40.0 H326 L335,49.0 V109.5 H185 Z" fill="#e2f1e7" stroke="#2c6e49" stroke-width="2"/>
+<path d="M326,40.0 V49.0 H335" fill="none" stroke="#2c6e49" stroke-width="1.25"/>
+<text x="260.0" y="57.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c2430">Spec</text>
+<text x="260.0" y="71.0" text-anchor="middle" font-size="11.5" font-style="italic" fill="#3a4452">an issue, or</text>
+<text x="260.0" y="84.5" text-anchor="middle" font-size="11" font-family="Consolas, Menlo, monospace" fill="#3a4452">.scratch/&lt;slug&gt;/</text>
+<text x="260.0" y="98.0" text-anchor="middle" font-size="11" font-family="Consolas, Menlo, monospace" fill="#3a4452">spec.md</text>
+</g>
+<g data-node="f-tickets-and-issues">
+<path d="M185,121.5 H326 L335,130.5 V191.0 H185 Z" fill="#e2f1e7" stroke="#2c6e49" stroke-width="2"/>
+<path d="M326,121.5 V130.5 H335" fill="none" stroke="#2c6e49" stroke-width="1.25"/>
+<text x="260.0" y="139.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c2430">Tickets and issues</text>
+<text x="260.0" y="152.5" text-anchor="middle" font-size="11.5" font-style="italic" fill="#3a4452">issues, or</text>
+<text x="260.0" y="166.0" text-anchor="middle" font-size="11" font-family="Consolas, Menlo, monospace" fill="#3a4452">.scratch/&lt;slug&gt;/</text>
+<text x="260.0" y="179.5" text-anchor="middle" font-size="11" font-family="Consolas, Menlo, monospace" fill="#3a4452">issues/NN-slug.md</text>
+</g>
+<g data-node="f-out-of-scope-records">
+<path d="M185,203.0 H326 L335,212.0 V259.0 H185 Z" fill="#e4eef9" stroke="#1d5fa8" stroke-width="2"/>
+<path d="M326,203.0 V212.0 H335" fill="none" stroke="#1d5fa8" stroke-width="1.25"/>
+<text x="260.0" y="220.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c2430">Out-of-scope records</text>
+<text x="260.0" y="234.0" text-anchor="middle" font-size="11" font-family="Consolas, Menlo, monospace" fill="#3a4452">.out-of-scope/</text>
+<text x="260.0" y="247.5" text-anchor="middle" font-size="11" font-family="Consolas, Menlo, monospace" fill="#3a4452">&lt;concept&gt;.md</text>
+</g>
+<g data-node="f-prototype">
+<path d="M185,271.0 H326 L335,280.0 V313.5 H185 Z" fill="#e2f1e7" stroke="#2c6e49" stroke-width="2"/>
+<path d="M326,271.0 V280.0 H335" fill="none" stroke="#2c6e49" stroke-width="1.25"/>
+<text x="260.0" y="288.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c2430">Prototype</text>
+<text x="260.0" y="302.0" text-anchor="middle" font-size="11.5" font-style="italic" fill="#3a4452">on a throwaway branch</text>
+</g>
+<g data-node="f-exploration-notes">
+<path d="M185,325.5 H326 L335,334.5 V368.0 H185 Z" fill="#e2f1e7" stroke="#2c6e49" stroke-width="2"/>
+<path d="M326,325.5 V334.5 H335" fill="none" stroke="#2c6e49" stroke-width="1.25"/>
+<text x="260.0" y="343.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c2430">Exploration notes</text>
+<text x="260.0" y="356.5" text-anchor="middle" font-size="11.5" font-style="italic" fill="#3a4452">a folder outside the repo</text>
+</g>
+<g data-node="f-architecture-report">
+<path d="M185,380.0 H326 L335,389.0 V449.5 H185 Z" fill="#efe7f7" stroke="#6b3fa0" stroke-width="2"/>
+<path d="M326,380.0 V389.0 H335" fill="none" stroke="#6b3fa0" stroke-width="1.25"/>
+<text x="260.0" y="397.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c2430">Architecture report</text>
+<text x="260.0" y="411.0" text-anchor="middle" font-size="11" font-family="Consolas, Menlo, monospace" fill="#3a4452">architecture-review-</text>
+<text x="260.0" y="424.5" text-anchor="middle" font-size="11" font-family="Consolas, Menlo, monospace" fill="#3a4452">&lt;timestamp&gt;.html</text>
+<text x="260.0" y="438.0" text-anchor="middle" font-size="11.5" font-style="italic" fill="#3a4452">in the temp folder</text>
+</g>
+<g data-node="f-handoff-document">
+<path d="M185,461.5 H326 L335,470.5 V504.0 H185 Z" fill="#e2f1e7" stroke="#2c6e49" stroke-width="2"/>
+<path d="M326,461.5 V470.5 H335" fill="none" stroke="#2c6e49" stroke-width="1.25"/>
+<text x="260.0" y="479.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c2430">Handoff document</text>
+<text x="260.0" y="492.5" text-anchor="middle" font-size="11.5" font-style="italic" fill="#3a4452">in the temp folder</text>
+</g>
+<g data-node="s-to-spec">
+<rect x="388" y="100.5" width="124" height="29.0" rx="5" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/>
+<text x="450.0" y="118.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">to-spec</text>
+</g>
+<g data-node="s-to-tickets">
+<rect x="388" y="141.5" width="124" height="29.0" rx="5" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/>
+<text x="450.0" y="159.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">to-tickets</text>
+</g>
+<g data-node="s-implement">
+<rect x="388" y="182.5" width="124" height="29.0" rx="5" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/>
+<text x="450.0" y="200.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">implement</text>
+</g>
+<g data-node="s-implement-spec">
+<rect x="388" y="223.5" width="124" height="29.0" rx="5" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/>
+<text x="450.0" y="241.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">implement-spec</text>
+</g>
+<g data-node="s-code-review">
+<rect x="388" y="264.5" width="124" height="29.0" rx="5" fill="#6b3fa0" stroke="#6b3fa0" stroke-width="2"/>
+<text x="450.0" y="282.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">code-review</text>
+</g>
+<g data-node="s-triage">
+<rect x="388" y="305.5" width="124" height="29.0" rx="5" fill="#1d5fa8" stroke="#1d5fa8" stroke-width="2"/>
+<text x="450.0" y="323.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">triage</text>
+</g>
+<g data-node="r-you">
+<rect x="388" y="346.5" width="124" height="42.5" rx="21.2" fill="#f4f5f7" stroke="#566170" stroke-width="1.25"/>
+<text x="450.0" y="364.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c2430">You</text>
+<text x="450.0" y="377.5" text-anchor="middle" font-size="11.5" font-style="italic" fill="#566170">not a skill</text>
+</g>
+<g data-node="r-a-fresh-agent">
+<rect x="388" y="401.0" width="124" height="42.5" rx="21.2" fill="#f4f5f7" stroke="#566170" stroke-width="1.25"/>
+<text x="450.0" y="418.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c2430">A fresh agent</text>
+<text x="450.0" y="432.0" text-anchor="middle" font-size="11.5" font-style="italic" fill="#566170">not a skill</text>
+</g>
+</svg>
+<svg viewBox="0 0 520 62" class="file-map file-strip" role="img" aria-labelledby="fm-none-t" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif">
+<title id="fm-none-t">grilling and writing-for-agents read and write no file</title>
+<text x="260" y="17" text-anchor="middle" font-size="13" font-weight="700" fill="#566170">No file in or out</text>
+<rect x="100" y="26" width="150" height="30" rx="5" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/>
+<text x="175" y="46" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">grilling</text>
+<rect x="270" y="26" width="150" height="30" rx="5" fill="#1d5fa8" stroke="#1d5fa8" stroke-width="2"/>
+<text x="345" y="46" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">writing-for-agents</text>
+</svg>
+<h3 id="files-table">Each file, who writes it and who reads it</h3>
+<p>The Day column gives the day the course first teaches a skill that creates the file.</p>
+<table class="files">
+  <thead><tr><th>File</th><th>Path</th><th>Day</th><th>Written by</th><th>Read by</th><th>What it is for</th></tr></thead>
+  <tbody>
+  <tr><td>Agent instructions</td><td data-label="Path"><code class="path">CLAUDE.md</code> or <code class="path">AGENTS.md</code> at the repo root</td><td data-label="Day"><span class="day day1"></span>Day 1</td><td data-label="Written by"><code>setup-matt-pocock-skills</code> adds the <code>## Agent skills</code> block.</td><td data-label="Read by">Every agent session loads it. <code>setup-matt-pocock-skills</code>, <code>retro</code>.</td><td data-label="What it is for">Points every session to the three <code>docs/agents</code> files.</td></tr>
+  <tr><td>Issue tracker config</td><td data-label="Path"><code class="path"><span>docs/</span><wbr><span>agents/</span><wbr><span>issue-tracker.md</span></code></td><td data-label="Day"><span class="day day1"></span>Day 1</td><td data-label="Written by"><code>setup-matt-pocock-skills</code></td><td data-label="Read by"><code>setup-matt-pocock-skills</code>, <code>triage</code>, <code>to-spec</code>, <code>to-tickets</code>, <code>implement-spec</code>, <code>code-review</code></td><td data-label="What it is for">Says where issues live and how to create, read, label and close them.</td></tr>
+  <tr><td>Triage label names</td><td data-label="Path"><code class="path"><span>docs/</span><wbr><span>agents/</span><wbr><span>triage-labels.md</span></code></td><td data-label="Day"><span class="day day1"></span>Day 1</td><td data-label="Written by"><code>setup-matt-pocock-skills</code>, when <code>triage</code> is installed.</td><td data-label="Read by"><code>setup-matt-pocock-skills</code>, <code>triage</code>, <code>to-spec</code>, <code>to-tickets</code></td><td data-label="What it is for">Maps the five triage roles to the label names on your tracker.</td></tr>
+  <tr><td>Domain docs rule</td><td data-label="Path"><code class="path"><span>docs/</span><wbr><span>agents/</span><wbr><span>domain.md</span></code></td><td data-label="Day"><span class="day day1"></span>Day 1</td><td data-label="Written by"><code>setup-matt-pocock-skills</code>. It also rewrites the names in it when it renames a legacy file.</td><td data-label="Read by"><code>setup-matt-pocock-skills</code>. Its rule sends every skill that explores the code to the glossary and the decision records.</td><td data-label="What it is for">Tells each skill to read the glossary and the decision records before it explores.</td></tr>
+  <tr><td>Coding standards</td><td data-label="Path"><code class="path">CODING_STANDARDS.md</code> or <code class="path">CONTRIBUTING.md</code></td><td data-label="Day"><span class="day day0"></span>No skill</td><td data-label="Written by">No skill. <code>retro</code> can propose a rule, and you add it.</td><td data-label="Read by"><code>code-review</code>, <code>retro</code></td><td data-label="What it is for">The rules that the Standards review checks.</td></tr>
+  <tr><td>Session logs</td><td data-label="Path">On this machine</td><td data-label="Day"><span class="day day0"></span>No skill</td><td data-label="Written by">No skill. They are the record of earlier sessions.</td><td data-label="Read by"><code>retro</code></td><td data-label="What it is for">The record that retro reads to find what to improve.</td></tr>
+  <tr><td>Glossary</td><td data-label="Path"><code class="path">GLOSSARY.md</code> at the repo root, or one per context</td><td data-label="Day"><span class="day day1"></span>Day 1</td><td data-label="Written by"><code>domain-modeling</code>, <code>grill-with-docs</code>, <code>triage</code>, <code>improve-codebase-architecture</code>. <code>setup-matt-pocock-skills</code> can rename a legacy <code>CONTEXT.md</code> to it.</td><td data-label="Read by">Every skill that explores the code, by the rule. Named in their own files: <code>setup-matt-pocock-skills</code>, <code>domain-modeling</code>, <code>codebase-design</code>, <code>pr</code>, <code>triage</code>, <code>improve-codebase-architecture</code>, <code>to-spec</code>, <code>to-tickets</code>, <code>tdd</code>, <code>diagnosing-bugs</code>.</td><td data-label="What it is for">The domain terms of the project, so issues, tests and code use the same names.</td></tr>
+  <tr><td>Glossary map</td><td data-label="Path"><code class="path">GLOSSARY-MAP.md</code> at the repo root</td><td data-label="Day"><span class="day day0"></span>No skill</td><td data-label="Written by">No skill names it as an output of its steps. The rule in <code>docs/agents/domain.md</code> says that <code>domain-modeling</code> creates the domain files when terms are settled. <code>setup-matt-pocock-skills</code> offers the layout with a map, and can rename a legacy <code>CONTEXT-MAP.md</code> to it.</td><td data-label="Read by">Every skill that explores the code, by the rule. <code>setup-matt-pocock-skills</code>, <code>domain-modeling</code>.</td><td data-label="What it is for">Points to one glossary for each context.</td></tr>
+  <tr><td>Decision records</td><td data-label="Path"><code class="path"><span>docs/</span><wbr><span>adr/</span><wbr><span>0001-slug.md</span></code>, numbered in order</td><td data-label="Day"><span class="day day1"></span>Day 1</td><td data-label="Written by"><code>domain-modeling</code>, <code>grill-with-docs</code>, <code>triage</code>, <code>improve-codebase-architecture</code></td><td data-label="Read by">Every skill that explores the code, by the rule. Named in their own files: <code>setup-matt-pocock-skills</code>, <code>domain-modeling</code>, <code>triage</code>, <code>improve-codebase-architecture</code>, <code>to-spec</code>, <code>to-tickets</code>, <code>tdd</code>, <code>diagnosing-bugs</code>.</td><td data-label="What it is for">Decisions that are hard to reverse, so that no skill reopens them by accident.</td></tr>
+  <tr><td>Legacy names</td><td data-label="Path"><code class="path">CONTEXT.md</code> and <code class="path">CONTEXT-MAP.md</code></td><td data-label="Day"><span class="day day0"></span>No skill</td><td data-label="Written by"><code>setup-matt-pocock-skills</code> offers to rename them with <code>git mv</code> to <code>GLOSSARY.md</code> and <code>GLOSSARY-MAP.md</code>.</td><td data-label="Read by"><code>setup-matt-pocock-skills</code></td><td data-label="What it is for">The old names of the glossary files.</td></tr>
+  <tr><td>Spec</td><td data-label="Path">One issue on GitHub. On a local tracker, <code class="path"><span>.scratch/</span><wbr><span>&lt;feature-slug&gt;/</span><wbr><span>spec.md</span></code></td><td data-label="Day"><span class="day day2"></span>Day 2</td><td data-label="Written by"><code>to-spec</code></td><td data-label="Read by"><code>to-tickets</code>, <code>implement</code>, <code>implement-spec</code>, <code>code-review</code></td><td data-label="What it is for">What to build and why, from the user's view.</td></tr>
+  <tr><td>Tickets and issues</td><td data-label="Path">Issues on GitHub. On a local tracker, <code class="path"><span>.scratch/</span><wbr><span>&lt;feature-slug&gt;/</span><wbr><span>issues/</span><wbr><span>01-&lt;slug&gt;.md</span></code> and on</td><td data-label="Day"><span class="day day2"></span>Day 2</td><td data-label="Written by"><code>to-tickets</code> creates the tickets. <code>triage</code> labels issues, comments on them and closes them. <code>prototype</code> leaves a pointer to its branch. <code>implement-spec</code> resolves the tickets.</td><td data-label="Read by"><code>to-tickets</code>, when you pass it an issue. <code>triage</code>, <code>implement</code>, <code>implement-spec</code>, <code>code-review</code></td><td data-label="What it is for">The slices of work, each with its blockers and acceptance criteria.</td></tr>
+  <tr><td>Out-of-scope records</td><td data-label="Path"><code class="path"><span>.out-of-scope/</span><wbr><span>&lt;concept&gt;.md</span></code></td><td data-label="Day"><span class="day day1"></span>Day 1</td><td data-label="Written by"><code>triage</code></td><td data-label="Read by"><code>triage</code></td><td data-label="What it is for">Rejected feature requests and the reason, so a request that comes back is matched to the old decision.</td></tr>
+  <tr><td>Prototype</td><td data-label="Path">A throwaway branch, out of main</td><td data-label="Day"><span class="day day2"></span>Day 2</td><td data-label="Written by"><code>prototype</code></td><td data-label="Read by"><code>to-spec</code>, <code>to-tickets</code></td><td data-label="What it is for">Code that answers one design question. The spec and the tickets can quote a snippet from it.</td></tr>
+  <tr><td>Exploration notes</td><td data-label="Path">A folder outside the repo</td><td data-label="Day"><span class="day day2"></span>Day 2</td><td data-label="Written by"><code>implement-spec</code></td><td data-label="Read by"><code>implement-spec</code> and its implementer agents</td><td data-label="What it is for">Notes the exploration agent saves, so that the implementers do not explore again.</td></tr>
+  <tr><td>Architecture report</td><td data-label="Path"><code class="path">architecture-review-&lt;timestamp&gt;.html</code> in the temp folder</td><td data-label="Day"><span class="day day3"></span>Day 3</td><td data-label="Written by"><code>improve-codebase-architecture</code></td><td data-label="Read by">You</td><td data-label="What it is for">Cards for the deepening candidates and a top recommendation.</td></tr>
+  <tr><td>Handoff document</td><td data-label="Path">The temp folder, <code class="path">%TEMP%</code> on Windows</td><td data-label="Day"><span class="day day2"></span>Day 2</td><td data-label="Written by"><code>handoff</code></td><td data-label="Read by">A fresh agent in the next session</td><td data-label="What it is for">A summary of the session, so that a fresh agent can carry on.</td></tr>
+  </tbody>
+</table>
+</section>
+
+
+
+
+
+<section class="steps">
+<h2 id="steps">The workflow step by step</h2>
+<p>This diagram follows the workflow from top to bottom. The skills are on the left, in the order the course teaches the workflow. The documents they write and read are on the right, as a file tree from the repo root. A folder is a heading, and the files in it sit indented under it. Below the tree are the places outside the repo: the issue tracker, git, the temp folder, a folder for notes and this machine. A grey line in the tree names a second place for a document, and lights up with that document. A numbered skill is one step. A skill without a number is not a step of its own here. It sits indented under a caption that names the steps where another skill calls it, and the call arrows on the left lead to its callers. You or the agent can also start it directly. Step 9 is the other way to build, in place of step 8.</p>
+<ul class="ws-key">
+  <li><svg width="40" height="18" viewBox="0 0 40 18" aria-hidden="true"><defs><marker id="wk-w" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker></defs><path d="M1,9 H38" fill="none" stroke="#1c2430" stroke-width="2.4" marker-end="url(#wk-w)"/></svg> Writes or changes. The line is thick, solid and dark, with a filled head. It runs from the skill to the document.</li>
+  <li><svg width="40" height="18" viewBox="0 0 40 18" aria-hidden="true"><defs><marker id="wk-r" viewBox="0 0 12 12" refX="10.5" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1.5,1.5 L10.5,6 L1.5,10.5" fill="none" stroke="#c05a1c" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></marker></defs><path d="M1,9 H38" fill="none" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#wk-r)"/></svg> Read by a skill. The line is thin, dashed and orange, with an open head. It also runs from the skill to the document. A skill that reads and writes a document has two arrows side by side, one of each kind.</li>
+  <li><svg width="40" height="18" viewBox="0 0 40 18" aria-hidden="true"><defs><marker id="wk-c" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker></defs><path d="M1,9 H38" fill="none" stroke="#1c2430" stroke-width="1.6" marker-end="url(#wk-c)"/></svg> Calls the other skill while it runs. Calls run down the left side.</li>
+  <li><svg width="40" height="18" viewBox="0 0 40 18" aria-hidden="true"><defs><marker id="wk-x" viewBox="0 0 12 12" refX="10.5" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1.5,1.5 L10.5,6 L1.5,10.5" fill="none" stroke="#566170" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></marker></defs><path d="M1,9 H38" fill="none" stroke="#566170" stroke-width="2" stroke-dasharray="0.1 4" stroke-linecap="round" marker-end="url(#wk-x)"/></svg> Read by a reader that is not a skill, such as a person, a fresh agent or a rule. The line is grey and dotted, with an open head. It runs from the reader to the document.</li>
+  <li>Skills and documents keep the day colours of the maps above.</li>
+</ul>
+<p class="hx-hint" hidden>Point at a skill or a document, or tap it, to see only what it connects to.</p>
+<div id="ws-ctl" class="ws-ctl ws-wide" hidden>
+  <button type="button" id="ws-prev">Previous</button>
+  <span id="ws-count" class="ws-count">All 13 steps</span>
+  <button type="button" id="ws-next">Next</button>
+  <p id="ws-line" class="ws-line" aria-live="polite"></p>
+</div>
+<svg id="ws-map" viewBox="0 0 928 1351" class="steps-map ws-wide" data-hx role="img" aria-labelledby="ws-t ws-d" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif">
+<title id="ws-t">The workflow step by step: skills on the left, documents on the right as a tree from the repo root, then the places outside the repo</title>
+<desc id="ws-d">Step 1, setup-matt-pocock-skills. Step 2, triage. Step 3, grill-with-docs. Step 4, prototype. Step 5, handoff. Step 6, to-spec. Step 7, to-tickets. Step 8, implement. Step 9, implement-spec. Step 10, diagnosing-bugs. Step 11, pr. Step 12, improve-codebase-architecture. Step 13, retro. Step 9, implement-spec, is the other way to build, in place of step 8. grill-with-docs calls grilling. grill-with-docs calls domain-modeling. triage calls grilling. triage calls domain-modeling. improve-codebase-architecture calls grilling. improve-codebase-architecture calls domain-modeling. improve-codebase-architecture calls codebase-design. implement calls tdd. implement calls code-review. implement-spec calls tdd. implement-spec calls code-review. retro calls writing-for-agents. tdd calls codebase-design. setup-matt-pocock-skills writes agent instructions. setup-matt-pocock-skills writes issue tracker config. setup-matt-pocock-skills writes triage label names. setup-matt-pocock-skills writes domain docs rule. setup-matt-pocock-skills reads agent instructions. setup-matt-pocock-skills reads issue tracker config. setup-matt-pocock-skills reads triage label names. setup-matt-pocock-skills reads domain docs rule. retro reads agent instructions. retro reads coding standards. retro reads session logs. triage reads issue tracker config. triage reads triage label names. to-spec reads issue tracker config. to-spec reads triage label names. to-tickets reads issue tracker config. to-tickets reads triage label names. implement-spec reads issue tracker config. code-review reads issue tracker config. code-review reads coding standards. domain-modeling writes glossary. domain-modeling writes decision records. grill-with-docs writes glossary. grill-with-docs writes decision records. triage writes glossary. triage writes decision records. improve-codebase-architecture writes glossary. improve-codebase-architecture writes decision records. setup-matt-pocock-skills writes legacy names. setup-matt-pocock-skills writes glossary. setup-matt-pocock-skills writes glossary map. domain-modeling reads glossary. domain-modeling reads glossary map. domain-modeling reads decision records. codebase-design reads glossary. pr reads glossary. triage reads glossary. triage reads decision records. improve-codebase-architecture reads glossary. improve-codebase-architecture reads decision records. to-spec reads glossary. to-spec reads decision records. to-tickets reads glossary. to-tickets reads decision records. tdd reads glossary. tdd reads decision records. diagnosing-bugs reads glossary. diagnosing-bugs reads decision records. setup-matt-pocock-skills reads glossary. setup-matt-pocock-skills reads glossary map. setup-matt-pocock-skills reads decision records. setup-matt-pocock-skills reads legacy names. to-spec writes spec. to-tickets writes tickets and issues. triage writes tickets and issues. triage writes out-of-scope records. prototype writes tickets and issues. prototype writes prototype. implement-spec writes tickets and issues. implement-spec writes exploration notes. improve-codebase-architecture writes architecture report. handoff writes handoff document. to-spec reads prototype. to-tickets reads spec. to-tickets reads prototype. to-tickets reads tickets and issues. implement reads spec. implement reads tickets and issues. implement-spec reads spec. implement-spec reads tickets and issues. implement-spec reads exploration notes. code-review reads spec. code-review reads tickets and issues. triage reads tickets and issues. triage reads out-of-scope records. Every agent session loads the agent instructions. Any skill that explores the code reads the glossary, the glossary map and the decision records. A fresh agent reads the handoff document. You read the architecture report. The documents as a tree: Folder /, the repo root. CLAUDE.md or AGENTS.md, agent instructions. GLOSSARY.md, glossary. GLOSSARY-MAP.md, glossary map. CONTEXT.md, CONTEXT-MAP.md, legacy names. CODING_STANDARDS.md, coding standards, any folder. CONTRIBUTING.md, the standards. Folder /docs/. Folder /docs/agents/. issue-tracker.md, issue tracker config. triage-labels.md, triage label names. domain.md, domain docs rule. Folder /docs/adr/. 0001-slug.md, decision records. &lt;feature&gt;.md, the spec. Folder /specs/. &lt;feature&gt;.md, the spec. Folder /src/&lt;context&gt;/, one per context, in a repo with several. GLOSSARY.md, its glossary. docs/adr/, its decision records. Folder /.out-of-scope/. &lt;concept&gt;.md, out-of-scope records. Folder /.scratch/&lt;feature-slug&gt;/, when the tracker is local markdown. spec.md, the spec. issues/&lt;NN&gt;-&lt;slug&gt;.md, the tickets. Outside the repo: The issue tracker, GitHub, GitLab or another service. Spec, an issue. Tickets and issues, one issue per ticket. Git. Prototype, a throwaway branch. The temp folder, $TMPDIR, /tmp or %TEMP%. Handoff document, not in the workspace. Architecture report, architecture-review-*.html. A folder outside the repo. Exploration notes, markdown notes. This machine. Session logs, of the session you name.</desc>
+<defs><marker id="ws-mw" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker><marker id="ws-mr" viewBox="0 0 12 12" refX="10.5" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1.5,1.5 L10.5,6 L1.5,10.5" fill="none" stroke="#c05a1c" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></marker><marker id="ws-mx" viewBox="0 0 12 12" refX="10.5" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1.5,1.5 L10.5,6 L1.5,10.5" fill="none" stroke="#566170" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></marker><marker id="ws-mc" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker></defs>
+<text x="4" y="18" font-size="13" font-weight="700" fill="#566170">Step</text>
+<text x="211" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="#566170">Skills, in the order of the workflow</text>
+<text x="646" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="#566170">Where the documents live</text>
+<text x="858" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="#566170">Not a skill</text>
+<g class="ws-tree" fill="none" stroke="#9aa3ae" stroke-width="1.2">
+<path d="M542.0,73.0 V805.0"/>
+<path d="M542.0,98.1 H550.0"/>
+<path d="M542.0,149.8 H550.0"/>
+<path d="M542.0,201.4 H550.0"/>
+<path d="M542.0,242.5 H550.0"/>
+<path d="M542.0,283.7 H550.0"/>
+<path d="M542.0,315.3 H550.0"/>
+<path d="M542.0,340.9 H550.0"/>
+<path d="M542.0,612.0 H550.0"/>
+<path d="M542.0,658.3 H550.0"/>
+<path d="M542.0,739.7 H550.0"/>
+<path d="M542.0,805.0 H550.0"/>
+<path d="M558.0,345.9 V586.4"/>
+<path d="M558.0,365.1 H566.0"/>
+<path d="M558.0,512.6 H566.0"/>
+<path d="M558.0,586.4 H566.0"/>
+<path d="M574.0,370.1 V477.5"/>
+<path d="M574.0,395.2 H582.0"/>
+<path d="M574.0,436.4 H582.0"/>
+<path d="M574.0,477.5 H582.0"/>
+<path d="M574.0,517.6 V548.8"/>
+<path d="M574.0,548.8 H582.0"/>
+<path d="M558.0,617.0 V632.7"/>
+<path d="M558.0,632.7 H566.0"/>
+<path d="M558.0,676.3 V714.1"/>
+<path d="M558.0,691.9 H566.0"/>
+<path d="M558.0,714.1 H566.0"/>
+<path d="M558.0,744.7 V769.8"/>
+<path d="M558.0,769.8 H566.0"/>
+<path d="M558.0,823.0 V860.7"/>
+<path d="M558.0,838.6 H566.0"/>
+<path d="M558.0,860.7 H566.0"/>
+<path d="M542.0,935.5 V1003.3"/>
+<path d="M542.0,960.6 H550.0"/>
+<path d="M542.0,1003.3 H550.0"/>
+<path d="M542.0,1044.9 V1070.1"/>
+<path d="M542.0,1070.1 H550.0"/>
+<path d="M542.0,1123.2 V1189.5"/>
+<path d="M542.0,1148.3 H550.0"/>
+<path d="M542.0,1189.5 H550.0"/>
+<path d="M542.0,1229.6 V1254.7"/>
+<path d="M542.0,1254.7 H550.0"/>
+<path d="M542.0,1294.9 V1320.0"/>
+<path d="M542.0,1320.0 H550.0"/>
+</g>
+<g class="ws-calls" fill="none" stroke="#1c2430" stroke-width="1.6">
+<path class="ws-el" data-steps="3" data-from="s-grill-with-docs" data-to="s-grilling" d="M100.0,225.3 H90.0 V314.0 H128.0" marker-end="url(#ws-mc)"/>
+<path class="ws-el" data-steps="3" data-from="s-grill-with-docs" data-to="s-domain-modeling" d="M100.0,234.7 H83.0 V380.5 H128.0" marker-end="url(#ws-mc)"/>
+<path class="ws-el" data-steps="2" data-from="s-triage" data-to="s-grilling" d="M100.0,153.2 H76.0 V305.8 H128.0" marker-end="url(#ws-mc)"/>
+<path class="ws-el" data-steps="2" data-from="s-triage" data-to="s-domain-modeling" d="M100.0,167.8 H69.0 V372.2 H128.0" marker-end="url(#ws-mc)"/>
+<path class="ws-el" data-steps="12" data-from="s-improve-codebase-architecture" data-to="s-grilling" d="M100.0,1169.2 H48.0 V322.2 H128.0" marker-end="url(#ws-mc)"/>
+<path class="ws-el" data-steps="12" data-from="s-improve-codebase-architecture" data-to="s-domain-modeling" d="M100.0,1177.5 H55.0 V388.8 H128.0" marker-end="url(#ws-mc)"/>
+<path class="ws-el" data-steps="12" data-from="s-improve-codebase-architecture" data-to="s-codebase-design" d="M100.0,1185.8 H90.0 V995.2 H128.0" marker-end="url(#ws-mc)"/>
+<path class="ws-el" data-steps="8" data-from="s-implement" data-to="s-tdd" d="M100.0,697.4 H69.0 V842.8 H128.0" marker-end="url(#ws-mc)"/>
+<path class="ws-el" data-steps="8" data-from="s-implement" data-to="s-code-review" d="M100.0,706.8 H62.0 V904.3 H128.0" marker-end="url(#ws-mc)"/>
+<path class="ws-el" data-steps="9" data-from="s-implement-spec" data-to="s-tdd" d="M100.0,759.7 H90.0 V852.2 H128.0" marker-end="url(#ws-mc)"/>
+<path class="ws-el" data-steps="9" data-from="s-implement-spec" data-to="s-code-review" d="M100.0,769.9 H76.0 V913.7 H128.0" marker-end="url(#ws-mc)"/>
+<path class="ws-el" data-steps="13" data-from="s-retro" data-to="s-writing-for-agents" d="M100.0,1241.5 H90.0 V1323.0 H128.0" marker-end="url(#ws-mc)"/>
+<path class="ws-el" data-steps="8 9" data-from="s-tdd" data-to="s-codebase-design" d="M128.0,847.5 H83.0 V985.8 H128.0" marker-end="url(#ws-mc)"/>
+</g>
+<g class="ws-files" fill="none">
+<path class="ws-el" data-steps="1" data-from="s-setup-matt-pocock-skills" data-to="d-claude" d="M322.0,50.7 C437.0,50.7 437.0,90.1 551.0,90.1" stroke="#1c2430" stroke-width="2.4" marker-end="url(#ws-mw)"/>
+<path class="ws-el" data-steps="1" data-from="s-setup-matt-pocock-skills" data-to="d-tracker" d="M322.0,77.9 C453.0,77.9 453.0,384.9 583.0,384.9" stroke="#1c2430" stroke-width="2.4" marker-end="url(#ws-mw)"/>
+<path class="ws-el" data-steps="1" data-from="s-setup-matt-pocock-skills" data-to="d-labels" d="M322.0,84.7 C453.0,84.7 453.0,426.8 583.0,426.8" stroke="#1c2430" stroke-width="2.4" marker-end="url(#ws-mw)"/>
+<path class="ws-el" data-steps="1" data-from="s-setup-matt-pocock-skills" data-to="d-domainrule" d="M322.0,91.5 C453.0,91.5 453.0,471.5 583.0,471.5" stroke="#1c2430" stroke-width="2.4" marker-end="url(#ws-mw)"/>
+<path class="ws-el" data-steps="1" data-from="s-setup-matt-pocock-skills" data-to="d-claude" d="M322.0,54.1 C437.0,54.1 437.0,98.1 551.0,98.1" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="1" data-from="s-setup-matt-pocock-skills" data-to="d-tracker" d="M322.0,81.3 C453.0,81.3 453.0,388.4 583.0,388.4" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="1" data-from="s-setup-matt-pocock-skills" data-to="d-labels" d="M322.0,88.1 C453.0,88.1 453.0,431.6 583.0,431.6" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="1" data-from="s-setup-matt-pocock-skills" data-to="d-domainrule" d="M322.0,94.9 C453.0,94.9 453.0,483.5 583.0,483.5" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="13" data-from="s-retro" data-to="d-claude" d="M322.0,1235.5 C437.0,1235.5 437.0,106.1 551.0,106.1" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="13" data-from="s-retro" data-to="d-standards" d="M322.0,1241.5 C437.0,1241.5 437.0,289.7 551.0,289.7" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="13" data-from="s-retro" data-to="d-logs" d="M322.0,1247.5 C437.0,1247.5 437.0,1320.0 551.0,1320.0" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="2" data-from="s-triage" data-to="d-tracker" d="M322.0,152.0 C453.0,152.0 453.0,391.8 583.0,391.8" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="2" data-from="s-triage" data-to="d-labels" d="M322.0,155.4 C453.0,155.4 453.0,436.4 583.0,436.4" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="6" data-from="s-to-spec" data-to="d-tracker" d="M322.0,563.6 C453.0,563.6 453.0,395.2 583.0,395.2" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="6" data-from="s-to-spec" data-to="d-labels" d="M322.0,567.0 C453.0,567.0 453.0,441.2 583.0,441.2" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="7" data-from="s-to-tickets" data-to="d-tracker" d="M322.0,627.5 C453.0,627.5 453.0,398.6 583.0,398.6" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="7" data-from="s-to-tickets" data-to="d-labels" d="M322.0,630.9 C453.0,630.9 453.0,446.0 583.0,446.0" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="9" data-from="s-implement-spec" data-to="d-tracker" d="M322.0,756.3 C453.0,756.3 453.0,402.1 583.0,402.1" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="8 9" data-from="s-code-review" data-to="d-tracker" d="M322.0,906.8 C453.0,906.8 453.0,405.5 583.0,405.5" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="8 9" data-from="s-code-review" data-to="d-standards" d="M322.0,902.2 C437.0,902.2 437.0,277.7 551.0,277.7" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="2 3 12" data-from="s-domain-modeling" data-to="d-glossary" d="M322.0,371.3 C437.0,371.3 437.0,143.8 551.0,143.8" stroke="#1c2430" stroke-width="2.4" marker-end="url(#ws-mw)"/>
+<path class="ws-el" data-steps="2 3 12" data-from="s-domain-modeling" data-to="d-adr" d="M322.0,385.1 C453.0,385.1 453.0,544.3 583.0,544.3" stroke="#1c2430" stroke-width="2.4" marker-end="url(#ws-mw)"/>
+<path class="ws-el" data-steps="3" data-from="s-grill-with-docs" data-to="d-glossary" d="M322.0,225.5 C437.0,225.5 437.0,140.8 551.0,140.8" stroke="#1c2430" stroke-width="2.4" marker-end="url(#ws-mw)"/>
+<path class="ws-el" data-steps="3" data-from="s-grill-with-docs" data-to="d-adr" d="M322.0,234.5 C453.0,234.5 453.0,541.3 583.0,541.3" stroke="#1c2430" stroke-width="2.4" marker-end="url(#ws-mw)"/>
+<path class="ws-el" data-steps="2" data-from="s-triage" data-to="d-glossary" d="M322.0,145.2 C437.0,145.2 437.0,134.8 551.0,134.8" stroke="#1c2430" stroke-width="2.4" marker-end="url(#ws-mw)"/>
+<path class="ws-el" data-steps="2" data-from="s-triage" data-to="d-adr" d="M322.0,158.8 C453.0,158.8 453.0,535.3 583.0,535.3" stroke="#1c2430" stroke-width="2.4" marker-end="url(#ws-mw)"/>
+<path class="ws-el" data-steps="12" data-from="s-improve-codebase-architecture" data-to="d-glossary" d="M322.0,1168.3 C437.0,1168.3 437.0,167.8 551.0,167.8" stroke="#1c2430" stroke-width="2.4" marker-end="url(#ws-mw)"/>
+<path class="ws-el" data-steps="12" data-from="s-improve-codebase-architecture" data-to="d-adr" d="M322.0,1177.5 C453.0,1177.5 453.0,562.3 583.0,562.3" stroke="#1c2430" stroke-width="2.4" marker-end="url(#ws-mw)"/>
+<path class="ws-el" data-steps="1" data-from="s-setup-matt-pocock-skills" data-to="d-legacy" d="M322.0,71.1 C437.0,71.1 437.0,236.5 551.0,236.5" stroke="#1c2430" stroke-width="2.4" marker-end="url(#ws-mw)"/>
+<path class="ws-el" data-steps="1" data-from="s-setup-matt-pocock-skills" data-to="d-glossary" d="M322.0,57.5 C437.0,57.5 437.0,128.8 551.0,128.8" stroke="#1c2430" stroke-width="2.4" marker-end="url(#ws-mw)"/>
+<path class="ws-el" data-steps="1" data-from="s-setup-matt-pocock-skills" data-to="d-glossmap" d="M322.0,64.3 C437.0,64.3 437.0,193.4 551.0,193.4" stroke="#1c2430" stroke-width="2.4" marker-end="url(#ws-mw)"/>
+<path class="ws-el" data-steps="2 3 12" data-from="s-domain-modeling" data-to="d-glossary" d="M322.0,375.9 C437.0,375.9 437.0,146.8 551.0,146.8" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="2 3 12" data-from="s-domain-modeling" data-to="d-glossmap" d="M322.0,380.5 C437.0,380.5 437.0,209.4 551.0,209.4" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="2 3 12" data-from="s-domain-modeling" data-to="d-adr" d="M322.0,389.7 C453.0,389.7 453.0,547.3 583.0,547.3" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="8 9 12" data-from="s-codebase-design" data-to="d-glossary" d="M322.0,990.5 C437.0,990.5 437.0,158.8 551.0,158.8" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="11" data-from="s-pr" data-to="d-glossary" d="M322.0,1113.5 C437.0,1113.5 437.0,164.8 551.0,164.8" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="2" data-from="s-triage" data-to="d-glossary" d="M322.0,148.6 C437.0,148.6 437.0,137.8 551.0,137.8" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="2" data-from="s-triage" data-to="d-adr" d="M322.0,162.2 C453.0,162.2 453.0,538.3 583.0,538.3" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="12" data-from="s-improve-codebase-architecture" data-to="d-glossary" d="M322.0,1172.9 C437.0,1172.9 437.0,170.8 551.0,170.8" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="12" data-from="s-improve-codebase-architecture" data-to="d-adr" d="M322.0,1182.1 C453.0,1182.1 453.0,565.3 583.0,565.3" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="6" data-from="s-to-spec" data-to="d-glossary" d="M322.0,560.2 C437.0,560.2 437.0,149.8 551.0,149.8" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="6" data-from="s-to-spec" data-to="d-adr" d="M322.0,570.4 C453.0,570.4 453.0,550.3 583.0,550.3" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="7" data-from="s-to-tickets" data-to="d-glossary" d="M322.0,624.1 C437.0,624.1 437.0,152.8 551.0,152.8" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="7" data-from="s-to-tickets" data-to="d-adr" d="M322.0,634.3 C453.0,634.3 453.0,553.3 583.0,553.3" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="8 9" data-from="s-tdd" data-to="d-glossary" d="M322.0,843.0 C437.0,843.0 437.0,155.8 551.0,155.8" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="8 9" data-from="s-tdd" data-to="d-adr" d="M322.0,852.0 C453.0,852.0 453.0,556.3 583.0,556.3" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="10" data-from="s-diagnosing-bugs" data-to="d-glossary" d="M322.0,1047.5 C437.0,1047.5 437.0,161.8 551.0,161.8" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="10" data-from="s-diagnosing-bugs" data-to="d-adr" d="M322.0,1056.5 C453.0,1056.5 453.0,559.3 583.0,559.3" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="1" data-from="s-setup-matt-pocock-skills" data-to="d-glossary" d="M322.0,60.9 C437.0,60.9 437.0,131.8 551.0,131.8" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="1" data-from="s-setup-matt-pocock-skills" data-to="d-glossmap" d="M322.0,67.7 C437.0,67.7 437.0,201.4 551.0,201.4" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="1" data-from="s-setup-matt-pocock-skills" data-to="d-adr" d="M322.0,98.3 C453.0,98.3 453.0,532.3 583.0,532.3" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="1" data-from="s-setup-matt-pocock-skills" data-to="d-legacy" d="M322.0,74.5 C437.0,74.5 437.0,248.5 551.0,248.5" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="6" data-from="s-to-spec" data-to="d-spec" d="M322.0,573.8 C437.0,573.8 437.0,951.0 551.0,951.0" stroke="#1c2430" stroke-width="2.4" marker-end="url(#ws-mw)"/>
+<path class="ws-el" data-steps="7" data-from="s-to-tickets" data-to="d-tickets" d="M322.0,641.1 C437.0,641.1 437.0,1000.3 551.0,1000.3" stroke="#1c2430" stroke-width="2.4" marker-end="url(#ws-mw)"/>
+<path class="ws-el" data-steps="2" data-from="s-triage" data-to="d-tickets" d="M322.0,172.4 C437.0,172.4 437.0,991.3 551.0,991.3" stroke="#1c2430" stroke-width="2.4" marker-end="url(#ws-mw)"/>
+<path class="ws-el" data-steps="2" data-from="s-triage" data-to="d-oos" d="M322.0,165.6 C445.0,165.6 445.0,763.8 567.0,763.8" stroke="#1c2430" stroke-width="2.4" marker-end="url(#ws-mw)"/>
+<path class="ws-el" data-steps="4" data-from="s-prototype" data-to="d-tickets" d="M322.0,440.0 C437.0,440.0 437.0,997.3 551.0,997.3" stroke="#1c2430" stroke-width="2.4" marker-end="url(#ws-mw)"/>
+<path class="ws-el" data-steps="4" data-from="s-prototype" data-to="d-proto" d="M322.0,449.0 C437.0,449.0 437.0,1062.1 551.0,1062.1" stroke="#1c2430" stroke-width="2.4" marker-end="url(#ws-mw)"/>
+<path class="ws-el" data-steps="9" data-from="s-implement-spec" data-to="d-tickets" d="M322.0,763.1 C437.0,763.1 437.0,1009.3 551.0,1009.3" stroke="#1c2430" stroke-width="2.4" marker-end="url(#ws-mw)"/>
+<path class="ws-el" data-steps="9" data-from="s-implement-spec" data-to="d-notes" d="M322.0,769.9 C437.0,769.9 437.0,1248.7 551.0,1248.7" stroke="#1c2430" stroke-width="2.4" marker-end="url(#ws-mw)"/>
+<path class="ws-el" data-steps="12" data-from="s-improve-codebase-architecture" data-to="d-archreport" d="M322.0,1186.7 C437.0,1186.7 437.0,1189.5 551.0,1189.5" stroke="#1c2430" stroke-width="2.4" marker-end="url(#ws-mw)"/>
+<path class="ws-el" data-steps="5" data-from="s-handoff" data-to="d-handoffdoc" d="M322.0,506.0 C437.0,506.0 437.0,1148.3 551.0,1148.3" stroke="#1c2430" stroke-width="2.4" marker-end="url(#ws-mw)"/>
+<path class="ws-el" data-steps="6" data-from="s-to-spec" data-to="d-proto" d="M322.0,577.2 C437.0,577.2 437.0,1070.1 551.0,1070.1" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="7" data-from="s-to-tickets" data-to="d-spec" d="M322.0,637.7 C437.0,637.7 437.0,955.8 551.0,955.8" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="7" data-from="s-to-tickets" data-to="d-proto" d="M322.0,647.9 C437.0,647.9 437.0,1078.1 551.0,1078.1" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="7" data-from="s-to-tickets" data-to="d-tickets" d="M322.0,644.5 C437.0,644.5 437.0,1003.3 551.0,1003.3" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="8" data-from="s-implement" data-to="d-spec" d="M322.0,697.6 C437.0,697.6 437.0,960.6 551.0,960.6" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="8" data-from="s-implement" data-to="d-tickets" d="M322.0,706.6 C437.0,706.6 437.0,1006.3 551.0,1006.3" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="9" data-from="s-implement-spec" data-to="d-spec" d="M322.0,759.7 C437.0,759.7 437.0,965.4 551.0,965.4" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="9" data-from="s-implement-spec" data-to="d-tickets" d="M322.0,766.5 C437.0,766.5 437.0,1012.3 551.0,1012.3" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="9" data-from="s-implement-spec" data-to="d-notes" d="M322.0,773.3 C437.0,773.3 437.0,1260.7 551.0,1260.7" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="8 9" data-from="s-code-review" data-to="d-spec" d="M322.0,911.2 C437.0,911.2 437.0,970.2 551.0,970.2" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="8 9" data-from="s-code-review" data-to="d-tickets" d="M322.0,915.8 C437.0,915.8 437.0,1015.3 551.0,1015.3" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="2" data-from="s-triage" data-to="d-tickets" d="M322.0,175.8 C437.0,175.8 437.0,994.3 551.0,994.3" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+<path class="ws-el" data-steps="2" data-from="s-triage" data-to="d-oos" d="M322.0,169.0 C445.0,169.0 445.0,775.8 567.0,775.8" stroke="#c05a1c" stroke-width="1.5" stroke-dasharray="6 3.5" marker-end="url(#ws-mr)"/>
+</g>
+<g class="ws-other" fill="none" stroke="#566170" stroke-width="2" stroke-dasharray="0.1 4" stroke-linecap="round">
+<path class="ws-el" data-steps="" data-from="o-session" data-to="d-claude" d="M795,98.1 C776.0,98.1 776.0,98.1 757,98.1" marker-end="url(#ws-mx)"/>
+<path class="ws-el" data-steps="" data-from="o-explore" data-to="d-glossary" d="M795,149.8 C776.0,149.8 776.0,149.8 757,149.8" marker-end="url(#ws-mx)"/>
+<path class="ws-el" data-steps="" data-from="o-explore" data-to="d-glossmap" d="M795,201.4 C776.0,201.4 776.0,201.4 757,201.4" marker-end="url(#ws-mx)"/>
+<path class="ws-el" data-steps="" data-from="o-explore" data-to="d-adr" d="M795,548.8 C776.0,548.8 776.0,548.8 757,548.8" marker-end="url(#ws-mx)"/>
+<path class="ws-el" data-steps="5" data-from="o-fresh" data-to="d-handoffdoc" d="M795,1148.3 C776.0,1148.3 776.0,1148.3 757,1148.3" marker-end="url(#ws-mx)"/>
+<path class="ws-el" data-steps="12" data-from="o-you" data-to="d-archreport" d="M795,1189.5 C776.0,1189.5 776.0,1189.5 757,1189.5" marker-end="url(#ws-mx)"/>
+</g>
+<g class="ws-el ws-skill ws-owner" data-steps="1" data-node="s-setup-matt-pocock-skills" data-owner="1">
+<rect x="100" y="44.0" width="222" height="61.0" rx="5" fill="#1d5fa8" stroke="#1d5fa8" stroke-width="2"/>
+<text x="211.0" y="79.0" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">setup-matt-pocock-skills</text>
+</g>
+<g class="ws-el" data-steps="1" data-of="s-setup-matt-pocock-skills">
+<circle cx="16" cy="74.5" r="12" fill="#ffffff" stroke="#1c2430" stroke-width="1.6"/>
+<text x="16" y="79.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c2430">1</text>
+</g>
+<g class="ws-el ws-skill ws-owner" data-steps="2" data-node="s-triage" data-owner="2">
+<rect x="100" y="138.5" width="222" height="44.0" rx="5" fill="#1d5fa8" stroke="#1d5fa8" stroke-width="2"/>
+<text x="211.0" y="165.0" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">triage</text>
+</g>
+<g class="ws-el" data-steps="2" data-of="s-triage">
+<circle cx="16" cy="160.5" r="12" fill="#ffffff" stroke="#1c2430" stroke-width="1.6"/>
+<text x="16" y="165.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c2430">2</text>
+</g>
+<g class="ws-el ws-skill ws-owner" data-steps="3" data-node="s-grill-with-docs" data-owner="3">
+<rect x="100" y="216.0" width="222" height="28.0" rx="5" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/>
+<text x="211.0" y="234.5" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">grill-with-docs</text>
+</g>
+<g class="ws-el" data-steps="3" data-of="s-grill-with-docs">
+<circle cx="16" cy="230.0" r="12" fill="#ffffff" stroke="#1c2430" stroke-width="1.6"/>
+<text x="16" y="234.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c2430">3</text>
+</g>
+<g class="ws-el ws-skill" data-steps="2 3 12" data-node="s-grilling">
+<rect x="128" y="297.5" width="194" height="33.0" rx="5" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/>
+<text x="225.0" y="318.5" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">grilling</text>
+</g>
+<g class="ws-el ws-skill" data-steps="2 3 12" data-node="s-domain-modeling">
+<rect x="128" y="364.0" width="194" height="33.0" rx="5" fill="#1d5fa8" stroke="#1d5fa8" stroke-width="2"/>
+<text x="225.0" y="385.0" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">domain-modeling</text>
+</g>
+<g class="ws-el ws-skill ws-owner" data-steps="4" data-node="s-prototype" data-owner="4">
+<rect x="100" y="430.5" width="222" height="28.0" rx="5" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/>
+<text x="211.0" y="449.0" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">prototype</text>
+</g>
+<g class="ws-el" data-steps="4" data-of="s-prototype">
+<circle cx="16" cy="444.5" r="12" fill="#ffffff" stroke="#1c2430" stroke-width="1.6"/>
+<text x="16" y="449.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c2430">4</text>
+</g>
+<g class="ws-el ws-skill ws-owner" data-steps="5" data-node="s-handoff" data-owner="5">
+<rect x="100" y="492.0" width="222" height="28.0" rx="5" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/>
+<text x="211.0" y="510.5" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">handoff</text>
+</g>
+<g class="ws-el" data-steps="5" data-of="s-handoff">
+<circle cx="16" cy="506.0" r="12" fill="#ffffff" stroke="#1c2430" stroke-width="1.6"/>
+<text x="16" y="510.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c2430">5</text>
+</g>
+<g class="ws-el ws-skill ws-owner" data-steps="6" data-node="s-to-spec" data-owner="6">
+<rect x="100" y="553.5" width="222" height="30.4" rx="5" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/>
+<text x="211.0" y="573.2" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">to-spec</text>
+</g>
+<g class="ws-el" data-steps="6" data-of="s-to-spec">
+<circle cx="16" cy="568.7" r="12" fill="#ffffff" stroke="#1c2430" stroke-width="1.6"/>
+<text x="16" y="573.2" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c2430">6</text>
+</g>
+<g class="ws-el ws-skill ws-owner" data-steps="7" data-node="s-to-tickets" data-owner="7">
+<rect x="100" y="617.4" width="222" height="37.2" rx="5" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/>
+<text x="211.0" y="640.5" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">to-tickets</text>
+</g>
+<g class="ws-el" data-steps="7" data-of="s-to-tickets">
+<circle cx="16" cy="636.0" r="12" fill="#ffffff" stroke="#1c2430" stroke-width="1.6"/>
+<text x="16" y="640.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c2430">7</text>
+</g>
+<g class="ws-el ws-skill ws-owner" data-steps="8" data-node="s-implement" data-owner="8">
+<rect x="100" y="688.1" width="222" height="28.0" rx="5" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/>
+<text x="211.0" y="706.6" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">implement</text>
+</g>
+<g class="ws-el" data-steps="8" data-of="s-implement">
+<circle cx="16" cy="702.1" r="12" fill="#ffffff" stroke="#1c2430" stroke-width="1.6"/>
+<text x="16" y="706.6" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c2430">8</text>
+</g>
+<g class="ws-el ws-skill ws-owner" data-steps="9" data-node="s-implement-spec" data-owner="9">
+<rect x="100" y="749.6" width="222" height="30.4" rx="5" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/>
+<text x="211.0" y="769.3" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">implement-spec</text>
+</g>
+<g class="ws-el" data-steps="9" data-of="s-implement-spec">
+<circle cx="16" cy="764.8" r="12" fill="#ffffff" stroke="#1c2430" stroke-width="1.6"/>
+<text x="16" y="769.3" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c2430">9</text>
+</g>
+<g class="ws-el ws-skill" data-steps="8 9" data-node="s-tdd">
+<rect x="128" y="833.5" width="194" height="28.0" rx="5" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/>
+<text x="225.0" y="852.0" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">tdd</text>
+</g>
+<g class="ws-el ws-skill" data-steps="8 9" data-node="s-code-review">
+<rect x="128" y="895.0" width="194" height="28.0" rx="5" fill="#6b3fa0" stroke="#6b3fa0" stroke-width="2"/>
+<text x="225.0" y="913.5" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">code-review</text>
+</g>
+<g class="ws-el ws-skill" data-steps="8 9 12" data-node="s-codebase-design">
+<rect x="128" y="976.5" width="194" height="28.0" rx="5" fill="#1d5fa8" stroke="#1d5fa8" stroke-width="2"/>
+<text x="225.0" y="995.0" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">codebase-design</text>
+</g>
+<g class="ws-el ws-skill ws-owner" data-steps="10" data-node="s-diagnosing-bugs" data-owner="10">
+<rect x="100" y="1038.0" width="222" height="28.0" rx="5" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/>
+<text x="211.0" y="1056.5" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">diagnosing-bugs</text>
+</g>
+<g class="ws-el" data-steps="10" data-of="s-diagnosing-bugs">
+<circle cx="16" cy="1052.0" r="12" fill="#ffffff" stroke="#1c2430" stroke-width="1.6"/>
+<text x="16" y="1056.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c2430">10</text>
+</g>
+<g class="ws-el ws-skill ws-owner" data-steps="11" data-node="s-pr" data-owner="11">
+<rect x="100" y="1099.5" width="222" height="28.0" rx="5" fill="#2c6e49" stroke="#2c6e49" stroke-width="2"/>
+<text x="211.0" y="1118.0" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">pr</text>
+</g>
+<g class="ws-el" data-steps="11" data-of="s-pr">
+<circle cx="16" cy="1113.5" r="12" fill="#ffffff" stroke="#1c2430" stroke-width="1.6"/>
+<text x="16" y="1118.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c2430">11</text>
+</g>
+<g class="ws-el ws-skill ws-owner" data-steps="12" data-node="s-improve-codebase-architecture" data-owner="12">
+<rect x="100" y="1161.0" width="222" height="33.0" rx="5" fill="#6b3fa0" stroke="#6b3fa0" stroke-width="2"/>
+<text x="211.0" y="1182.0" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">improve-codebase-architecture</text>
+</g>
+<g class="ws-el" data-steps="12" data-of="s-improve-codebase-architecture">
+<circle cx="16" cy="1177.5" r="12" fill="#ffffff" stroke="#1c2430" stroke-width="1.6"/>
+<text x="16" y="1182.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c2430">12</text>
+</g>
+<g class="ws-el ws-skill ws-owner" data-steps="13" data-node="s-retro" data-owner="13">
+<rect x="100" y="1227.5" width="222" height="28.0" rx="5" fill="#6b3fa0" stroke="#6b3fa0" stroke-width="2"/>
+<text x="211.0" y="1246.0" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">retro</text>
+</g>
+<g class="ws-el" data-steps="13" data-of="s-retro">
+<circle cx="16" cy="1241.5" r="12" fill="#ffffff" stroke="#1c2430" stroke-width="1.6"/>
+<text x="16" y="1246.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c2430">13</text>
+</g>
+<g class="ws-el ws-skill" data-steps="13" data-node="s-writing-for-agents">
+<rect x="128" y="1309.0" width="194" height="28.0" rx="5" fill="#1d5fa8" stroke="#1d5fa8" stroke-width="2"/>
+<text x="225.0" y="1327.5" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">writing-for-agents</text>
+</g>
+<g class="ws-el ws-cap" data-steps="2 3 12" data-of="s-grilling s-domain-modeling"><text x="128" y="291.5" font-size="11.5" font-style="italic" font-weight="700" fill="#3a4452">Called at steps 2, 3 and 12</text></g>
+<g class="ws-el ws-cap" data-steps="8 9" data-of="s-tdd s-code-review"><text x="128" y="827.5" font-size="11.5" font-style="italic" font-weight="700" fill="#3a4452">Called at steps 8 and 9</text></g>
+<g class="ws-el ws-cap" data-steps="8 9 12" data-of="s-codebase-design"><text x="128" y="970.5" font-size="11.5" font-style="italic" font-weight="700" fill="#3a4452">Called at steps 8, 9 and 12</text></g>
+<g class="ws-el ws-cap" data-steps="13" data-of="s-writing-for-agents"><text x="128" y="1303.0" font-size="11.5" font-style="italic" font-weight="700" fill="#3a4452">Called at step 13</text></g>
+<g class="ws-el" data-steps="8 9" data-of="s-implement s-implement-spec"><text x="16" y="736.9" text-anchor="middle" font-size="11.5" font-style="italic" font-weight="700" fill="#566170">or</text></g>
+<text x="536" y="57.0" font-size="12.5" font-weight="700" font-family="Consolas, Menlo, monospace" fill="#1c2430">/</text>
+<text x="538" y="71.0" font-size="11" font-style="italic" fill="#3a4452">the repo root</text>
+<g class="ws-el ws-alt" data-steps="8 9 13" data-of="d-standards"><text x="552" y="319.3" font-size="11.5" fill="#3a4452"><tspan font-family="Consolas, Menlo, monospace" font-weight="700" fill="#566170">CONTRIBUTING.md</tspan><tspan font-style="italic">, the standards</tspan></text></g>
+<text x="552" y="342.9" font-size="12.5" font-weight="700" font-family="Consolas, Menlo, monospace" fill="#1c2430">docs/</text>
+<text x="568" y="367.1" font-size="12.5" font-weight="700" font-family="Consolas, Menlo, monospace" fill="#1c2430">agents/</text>
+<text x="568" y="514.6" font-size="12.5" font-weight="700" font-family="Consolas, Menlo, monospace" fill="#1c2430">adr/</text>
+<g class="ws-el ws-alt" data-steps="6 7 8 9" data-of="d-spec"><text x="568" y="590.4" font-size="11.5" fill="#3a4452"><tspan font-family="Consolas, Menlo, monospace" font-weight="700" fill="#2c6e49">&lt;feature&gt;.md</tspan><tspan font-style="italic">, the spec</tspan></text></g>
+<text x="552" y="614.0" font-size="12.5" font-weight="700" font-family="Consolas, Menlo, monospace" fill="#1c2430">specs/</text>
+<g class="ws-el ws-alt" data-steps="6 7 8 9" data-of="d-spec"><text x="568" y="636.7" font-size="11.5" fill="#3a4452"><tspan font-family="Consolas, Menlo, monospace" font-weight="700" fill="#2c6e49">&lt;feature&gt;.md</tspan><tspan font-style="italic">, the spec</tspan></text></g>
+<text x="552" y="660.3" font-size="12.5" font-weight="700" font-family="Consolas, Menlo, monospace" fill="#1c2430">src/&lt;context&gt;/</text>
+<text x="554" y="674.3" font-size="11" font-style="italic" fill="#3a4452">one per context, in a repo with several</text>
+<g class="ws-el ws-alt" data-steps="1 2 3 6 7 8 9 10 11 12" data-of="d-glossary"><text x="568" y="695.9" font-size="11.5" fill="#3a4452"><tspan font-family="Consolas, Menlo, monospace" font-weight="700" fill="#1d5fa8">GLOSSARY.md</tspan><tspan font-style="italic">, its glossary</tspan></text></g>
+<g class="ws-el ws-alt" data-steps="1 2 3 6 7 8 9 10 12" data-of="d-adr"><text x="568" y="718.1" font-size="11.5" fill="#3a4452"><tspan font-family="Consolas, Menlo, monospace" font-weight="700" fill="#1d5fa8">docs/adr/</tspan><tspan font-style="italic">, its decision records</tspan></text></g>
+<text x="552" y="741.7" font-size="12.5" font-weight="700" font-family="Consolas, Menlo, monospace" fill="#1c2430">.out-of-scope/</text>
+<text x="552" y="807.0" font-size="12.5" font-weight="700" font-family="Consolas, Menlo, monospace" fill="#1c2430">.scratch/&lt;feature-slug&gt;/</text>
+<text x="554" y="821.0" font-size="11" font-style="italic" fill="#3a4452">when the tracker is local markdown</text>
+<g class="ws-el ws-alt" data-steps="6 7 8 9" data-of="d-spec"><text x="568" y="842.6" font-size="11.5" fill="#3a4452"><tspan font-family="Consolas, Menlo, monospace" font-weight="700" fill="#2c6e49">spec.md</tspan><tspan font-style="italic">, the spec</tspan></text></g>
+<g class="ws-el ws-alt" data-steps="2 4 7 8 9" data-of="d-tickets"><text x="568" y="864.7" font-size="11.5" fill="#3a4452"><tspan font-family="Consolas, Menlo, monospace" font-weight="700" fill="#2c6e49">issues/&lt;NN&gt;-&lt;slug&gt;.md</tspan><tspan font-style="italic">, the tickets</tspan></text></g>
+<path d="M528,879.4 H756" stroke="#566170" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="536" y="895.4" font-size="12" font-weight="700" fill="#566170">Outside the repo</text>
+<text x="536" y="919.5" font-size="12.5" font-weight="700" fill="#1c2430">The issue tracker</text>
+<text x="538" y="933.5" font-size="11" font-style="italic" fill="#3a4452">GitHub, GitLab or another service</text>
+<text x="536" y="1041.9" font-size="12.5" font-weight="700" fill="#1c2430">Git</text>
+<text x="536" y="1107.2" font-size="12.5" font-weight="700" fill="#1c2430">The temp folder</text>
+<text x="538" y="1121.2" font-size="11" font-style="italic" fill="#3a4452">$TMPDIR, /tmp or %TEMP%</text>
+<text x="536" y="1226.6" font-size="12.5" font-weight="700" fill="#1c2430">A folder outside the repo</text>
+<text x="536" y="1291.9" font-size="12.5" font-weight="700" fill="#1c2430">This machine</text>
+<g class="ws-el ws-doc" data-steps="1 13" data-node="d-claude">
+<path d="M552,81.1 H747 L756,90.1 V115.1 H552 Z" fill="#e4eef9" stroke="#1d5fa8" stroke-width="2"/>
+<path d="M747,81.1 V90.1 H756" fill="none" stroke="#1d5fa8" stroke-width="1.25"/>
+<text x="654.0" y="96.1" text-anchor="middle" font-size="12" font-weight="700" font-family="Consolas, Menlo, monospace" fill="#1c2430">CLAUDE.md or AGENTS.md</text>
+<text x="654.0" y="110.1" text-anchor="middle" font-size="11.5" font-style="italic" fill="#3a4452">Agent instructions</text>
+</g>
+<g class="ws-el ws-doc" data-steps="1 2 3 6 7 8 9 10 11 12" data-node="d-glossary">
+<path d="M552,122.3 H747 L756,131.3 V177.3 H552 Z" fill="#e4eef9" stroke="#1d5fa8" stroke-width="2"/>
+<path d="M747,122.3 V131.3 H756" fill="none" stroke="#1d5fa8" stroke-width="1.25"/>
+<text x="654.0" y="147.8" text-anchor="middle" font-size="12" font-weight="700" font-family="Consolas, Menlo, monospace" fill="#1c2430">GLOSSARY.md</text>
+<text x="654.0" y="161.8" text-anchor="middle" font-size="11.5" font-style="italic" fill="#3a4452">Glossary</text>
+</g>
+<g class="ws-el ws-doc" data-steps="1 2 3 12" data-node="d-glossmap">
+<path d="M552,184.4 H747 L756,193.4 V218.4 H552 Z" fill="#ffffff" stroke="#566170" stroke-width="2" stroke-dasharray="4 3"/>
+<path d="M747,184.4 V193.4 H756" fill="none" stroke="#566170" stroke-width="1.25"/>
+<text x="654.0" y="199.4" text-anchor="middle" font-size="12" font-weight="700" font-family="Consolas, Menlo, monospace" fill="#1c2430">GLOSSARY-MAP.md</text>
+<text x="654.0" y="213.4" text-anchor="middle" font-size="11.5" font-style="italic" fill="#3a4452">Glossary map</text>
+</g>
+<g class="ws-el ws-doc" data-steps="1" data-node="d-legacy">
+<path d="M552,225.5 H747 L756,234.5 V259.5 H552 Z" fill="#ffffff" stroke="#566170" stroke-width="2" stroke-dasharray="4 3"/>
+<path d="M747,225.5 V234.5 H756" fill="none" stroke="#566170" stroke-width="1.25"/>
+<text x="654.0" y="240.5" text-anchor="middle" font-size="12" font-weight="700" font-family="Consolas, Menlo, monospace" fill="#1c2430">CONTEXT.md, CONTEXT-MAP.md</text>
+<text x="654.0" y="254.5" text-anchor="middle" font-size="11.5" font-style="italic" fill="#3a4452">Legacy names</text>
+</g>
+<g class="ws-el ws-doc" data-steps="8 9 13" data-node="d-standards">
+<path d="M552,266.7 H747 L756,275.7 V300.7 H552 Z" fill="#ffffff" stroke="#566170" stroke-width="2" stroke-dasharray="4 3"/>
+<path d="M747,266.7 V275.7 H756" fill="none" stroke="#566170" stroke-width="1.25"/>
+<text x="654.0" y="281.7" text-anchor="middle" font-size="12" font-weight="700" font-family="Consolas, Menlo, monospace" fill="#1c2430">CODING_STANDARDS.md</text>
+<text x="654.0" y="295.7" text-anchor="middle" font-size="11.5" font-style="italic" fill="#3a4452">Coding standards, any folder</text>
+</g>
+<g class="ws-el ws-doc" data-steps="1 2 6 7 8 9" data-node="d-tracker">
+<path d="M584,378.2 H747 L756,387.2 V412.2 H584 Z" fill="#e4eef9" stroke="#1d5fa8" stroke-width="2"/>
+<path d="M747,378.2 V387.2 H756" fill="none" stroke="#1d5fa8" stroke-width="1.25"/>
+<text x="670.0" y="393.2" text-anchor="middle" font-size="12" font-weight="700" font-family="Consolas, Menlo, monospace" fill="#1c2430">issue-tracker.md</text>
+<text x="670.0" y="407.2" text-anchor="middle" font-size="11.5" font-style="italic" fill="#3a4452">Issue tracker config</text>
+</g>
+<g class="ws-el ws-doc" data-steps="1 2 6 7" data-node="d-labels">
+<path d="M584,419.4 H747 L756,428.4 V453.4 H584 Z" fill="#e4eef9" stroke="#1d5fa8" stroke-width="2"/>
+<path d="M747,419.4 V428.4 H756" fill="none" stroke="#1d5fa8" stroke-width="1.25"/>
+<text x="670.0" y="434.4" text-anchor="middle" font-size="12" font-weight="700" font-family="Consolas, Menlo, monospace" fill="#1c2430">triage-labels.md</text>
+<text x="670.0" y="448.4" text-anchor="middle" font-size="11.5" font-style="italic" fill="#3a4452">Triage label names</text>
+</g>
+<g class="ws-el ws-doc" data-steps="1" data-node="d-domainrule">
+<path d="M584,460.5 H747 L756,469.5 V494.5 H584 Z" fill="#e4eef9" stroke="#1d5fa8" stroke-width="2"/>
+<path d="M747,460.5 V469.5 H756" fill="none" stroke="#1d5fa8" stroke-width="1.25"/>
+<text x="670.0" y="475.5" text-anchor="middle" font-size="12" font-weight="700" font-family="Consolas, Menlo, monospace" fill="#1c2430">domain.md</text>
+<text x="670.0" y="489.5" text-anchor="middle" font-size="11.5" font-style="italic" fill="#3a4452">Domain docs rule</text>
+</g>
+<g class="ws-el ws-doc" data-steps="1 2 3 6 7 8 9 10 12" data-node="d-adr">
+<path d="M584,525.8 H747 L756,534.8 V571.8 H584 Z" fill="#e4eef9" stroke="#1d5fa8" stroke-width="2"/>
+<path d="M747,525.8 V534.8 H756" fill="none" stroke="#1d5fa8" stroke-width="1.25"/>
+<text x="670.0" y="546.8" text-anchor="middle" font-size="12" font-weight="700" font-family="Consolas, Menlo, monospace" fill="#1c2430">0001-slug.md</text>
+<text x="670.0" y="560.8" text-anchor="middle" font-size="11.5" font-style="italic" fill="#3a4452">Decision records</text>
+</g>
+<g class="ws-el ws-doc" data-steps="2" data-node="d-oos">
+<path d="M568,752.8 H747 L756,761.8 V786.8 H568 Z" fill="#e4eef9" stroke="#1d5fa8" stroke-width="2"/>
+<path d="M747,752.8 V761.8 H756" fill="none" stroke="#1d5fa8" stroke-width="1.25"/>
+<text x="662.0" y="767.8" text-anchor="middle" font-size="12" font-weight="700" font-family="Consolas, Menlo, monospace" fill="#1c2430">&lt;concept&gt;.md</text>
+<text x="662.0" y="781.8" text-anchor="middle" font-size="11.5" font-style="italic" fill="#3a4452">Out-of-scope records</text>
+</g>
+<g class="ws-el ws-doc" data-steps="6 7 8 9" data-node="d-spec">
+<path d="M552,943.6 H747 L756,952.6 V977.6 H552 Z" fill="#e2f1e7" stroke="#2c6e49" stroke-width="2"/>
+<path d="M747,943.6 V952.6 H756" fill="none" stroke="#2c6e49" stroke-width="1.25"/>
+<text x="654.0" y="958.6" text-anchor="middle" font-size="13" font-weight="700" fill="#1c2430">Spec</text>
+<text x="654.0" y="972.6" text-anchor="middle" font-size="11.5" font-style="italic" fill="#3a4452">an issue</text>
+</g>
+<g class="ws-el ws-doc" data-steps="2 4 7 8 9" data-node="d-tickets">
+<path d="M552,984.8 H747 L756,993.8 V1021.8 H552 Z" fill="#e2f1e7" stroke="#2c6e49" stroke-width="2"/>
+<path d="M747,984.8 V993.8 H756" fill="none" stroke="#2c6e49" stroke-width="1.25"/>
+<text x="654.0" y="1001.3" text-anchor="middle" font-size="13" font-weight="700" fill="#1c2430">Tickets and issues</text>
+<text x="654.0" y="1015.3" text-anchor="middle" font-size="11.5" font-style="italic" fill="#3a4452">one issue per ticket</text>
+</g>
+<g class="ws-el ws-doc" data-steps="4 6 7" data-node="d-proto">
+<path d="M552,1053.1 H747 L756,1062.1 V1087.1 H552 Z" fill="#e2f1e7" stroke="#2c6e49" stroke-width="2"/>
+<path d="M747,1053.1 V1062.1 H756" fill="none" stroke="#2c6e49" stroke-width="1.25"/>
+<text x="654.0" y="1068.1" text-anchor="middle" font-size="13" font-weight="700" fill="#1c2430">Prototype</text>
+<text x="654.0" y="1082.1" text-anchor="middle" font-size="11.5" font-style="italic" fill="#3a4452">a throwaway branch</text>
+</g>
+<g class="ws-el ws-doc" data-steps="5" data-node="d-handoffdoc">
+<path d="M552,1131.3 H747 L756,1140.3 V1165.3 H552 Z" fill="#e2f1e7" stroke="#2c6e49" stroke-width="2"/>
+<path d="M747,1131.3 V1140.3 H756" fill="none" stroke="#2c6e49" stroke-width="1.25"/>
+<text x="654.0" y="1146.3" text-anchor="middle" font-size="13" font-weight="700" fill="#1c2430">Handoff document</text>
+<text x="654.0" y="1160.3" text-anchor="middle" font-size="11.5" font-style="italic" fill="#3a4452">not in the workspace</text>
+</g>
+<g class="ws-el ws-doc" data-steps="12" data-node="d-archreport">
+<path d="M552,1172.5 H747 L756,1181.5 V1206.5 H552 Z" fill="#efe7f7" stroke="#6b3fa0" stroke-width="2"/>
+<path d="M747,1172.5 V1181.5 H756" fill="none" stroke="#6b3fa0" stroke-width="1.25"/>
+<text x="654.0" y="1187.5" text-anchor="middle" font-size="13" font-weight="700" fill="#1c2430">Architecture report</text>
+<text x="654.0" y="1201.5" text-anchor="middle" font-size="11.5" font-style="italic" fill="#3a4452">architecture-review-*.html</text>
+</g>
+<g class="ws-el ws-doc" data-steps="9" data-node="d-notes">
+<path d="M552,1237.7 H747 L756,1246.7 V1271.7 H552 Z" fill="#e2f1e7" stroke="#2c6e49" stroke-width="2"/>
+<path d="M747,1237.7 V1246.7 H756" fill="none" stroke="#2c6e49" stroke-width="1.25"/>
+<text x="654.0" y="1252.7" text-anchor="middle" font-size="13" font-weight="700" fill="#1c2430">Exploration notes</text>
+<text x="654.0" y="1266.7" text-anchor="middle" font-size="11.5" font-style="italic" fill="#3a4452">markdown notes</text>
+</g>
+<g class="ws-el ws-doc" data-steps="13" data-node="d-logs">
+<path d="M552,1303.0 H747 L756,1312.0 V1337.0 H552 Z" fill="#ffffff" stroke="#566170" stroke-width="2" stroke-dasharray="4 3"/>
+<path d="M747,1303.0 V1312.0 H756" fill="none" stroke="#566170" stroke-width="1.25"/>
+<text x="654.0" y="1318.0" text-anchor="middle" font-size="13" font-weight="700" fill="#1c2430">Session logs</text>
+<text x="654.0" y="1332.0" text-anchor="middle" font-size="11.5" font-style="italic" fill="#3a4452">of the session you name</text>
+</g>
+<g class="ws-el ws-oth" data-steps="" data-node="o-session">
+<rect x="796" y="78.1" width="124" height="40.0" rx="5" fill="#f1f3f6" stroke="#566170" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="858.0" y="96.1" text-anchor="middle" font-size="12" font-weight="700" fill="#1c2430">Every agent session</text>
+<text x="858.0" y="110.1" text-anchor="middle" font-size="11.5" font-style="italic" fill="#3a4452">loads it</text>
+</g>
+<g class="ws-el ws-oth" data-steps="" data-node="o-explore">
+<rect x="796" y="137.8" width="124" height="423.0" rx="5" fill="#f1f3f6" stroke="#566170" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="858.0" y="347.3" text-anchor="middle" font-size="12" font-weight="700" fill="#1c2430">Any skill that</text>
+<text x="858.0" y="361.3" text-anchor="middle" font-size="11.5" font-style="italic" fill="#3a4452">explores the code</text>
+</g>
+<g class="ws-el ws-oth" data-steps="5" data-node="o-fresh">
+<rect x="796" y="1128.3" width="124" height="40.0" rx="5" fill="#f1f3f6" stroke="#566170" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="858.0" y="1146.3" text-anchor="middle" font-size="12" font-weight="700" fill="#1c2430">A fresh agent</text>
+<text x="858.0" y="1160.3" text-anchor="middle" font-size="11.5" font-style="italic" fill="#3a4452">in the next session</text>
+</g>
+<g class="ws-el ws-oth" data-steps="12" data-node="o-you">
+<rect x="796" y="1169.5" width="124" height="40.0" rx="5" fill="#f1f3f6" stroke="#566170" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="858.0" y="1187.5" text-anchor="middle" font-size="12" font-weight="700" fill="#1c2430">You</text>
+<text x="858.0" y="1201.5" text-anchor="middle" font-size="11.5" font-style="italic" fill="#3a4452">read it in a browser</text>
+</g>
+</svg>
+<h3 id="steps-list">What happens at each step</h3>
+<ol id="ws-list" class="ws-list">
+  <li id="ws-step-1" data-step="1"><code>setup-matt-pocock-skills</code>. Sets up the repo. It writes the <code>## Agent skills</code> block in <code>CLAUDE.md</code> and the three <code>docs/agents</code> files that later skills read.</li>
+  <li id="ws-step-2" data-step="2"><code>triage</code>. Labels the issue you pick and posts an agent brief or triage notes on it. It records a rejected feature in <code>.out-of-scope</code>, and grills you through <code>grilling</code> and <code>domain-modeling</code> when the issue needs it.</li>
+  <li id="ws-step-3" data-step="3"><code>grill-with-docs</code>. Interviews you to sharpen a plan or design through <code>grilling</code>, and writes each settled term and decision through <code>domain-modeling</code>.</li>
+  <li id="ws-step-4" data-step="4"><code>prototype</code>. Answers one design question with throwaway code. It commits the code to a throwaway branch, leaves a pointer to that branch on the implementation issue, and records the verdict in the issue or a commit.</li>
+  <li id="ws-step-5" data-step="5"><code>handoff</code>. Writes a handoff document, so that a fresh agent can carry on in a new session.</li>
+  <li id="ws-step-6" data-step="6"><code>to-spec</code>. Turns the conversation, and any prototype, into one spec on the tracker. It does not interview you. It asks you to check the test seams first.</li>
+  <li id="ws-step-7" data-step="7"><code>to-tickets</code>. Splits the spec into tickets, one thin slice each, with the tickets that block it and its acceptance criteria.</li>
+  <li id="ws-step-8" data-step="8"><code>implement</code>. Builds the work that the spec or tickets describe on the current branch, test first through <code>tdd</code>, and checks it through <code>code-review</code>.</li>
+  <li id="ws-step-9" data-step="9"><code>implement-spec</code>. The other way to build, in place of step 8. It builds each ticket of the spec on its own branch, merges them into one integration branch, keeps exploration notes, and calls <code>tdd</code> and <code>code-review</code>.</li>
+  <li id="ws-step-10" data-step="10"><code>diagnosing-bugs</code>. Finds the cause of a bug with a feedback loop, then writes the fix. Where a correct seam allows, it writes a regression test before the fix.</li>
+  <li id="ws-step-11" data-step="11"><code>pr</code>. Writes the pull request body, with Summary, Evidence and Merge Danger, in the words of the glossary.</li>
+  <li id="ws-step-12" data-step="12"><code>improve-codebase-architecture</code>. Writes an HTML report of deepening candidates. For the one you pick, it grills you and updates the glossary and the decision records.</li>
+  <li id="ws-step-13" data-step="13"><code>retro</code>. Reads the agent instructions, the coding standards and the session logs, and lists changes to the agent's environment. It uses <code>writing-for-agents</code> as its style guide.</li>
+</ol>
+</section>
+<script>
+(function () {
+  var map = document.getElementById('ws-map'), ctl = document.getElementById('ws-ctl');
+  if (!map || !ctl) return;
+  var els = map.querySelectorAll('.ws-el'), items = document.querySelectorAll('#ws-list li');
+  var count = document.getElementById('ws-count'), line = document.getElementById('ws-line');
+  var prev = document.getElementById('ws-prev'), next = document.getElementById('ws-next');
+  var n = items.length, k = 0;
+  function show() {
+    map.classList.toggle('stepping', k > 0);
+    for (var i = 0; i < els.length; i++) {
+      var s = ' ' + (els[i].getAttribute('data-steps') || '') + ' ';
+      els[i].classList.toggle('on', k > 0 && s.indexOf(' ' + k + ' ') >= 0);
+      els[i].classList.toggle('cur', k > 0 && els[i].getAttribute('data-owner') === String(k));
+    }
+    for (var j = 0; j < items.length; j++) items[j].classList.toggle('cur', j === k - 1);
+    count.textContent = k ? 'Step ' + k + ' of ' + n : 'All ' + n + ' steps';
+    line.innerHTML = k ? items[k - 1].innerHTML : 'Press Next, or the right arrow key, to light up one step at a time: its skill, the skills it calls, its documents and their arrows.';
+    prev.disabled = k === 0; next.disabled = k === n;
+  }
+  // Bring the lit skill, with its documents and the skills it calls when they fit, into view below the bar.
+  function reveal() {
+    if (!k) return;
+    var own = map.querySelector('.ws-owner[data-owner="' + k + '"]');
+    if (!own) return;
+    var o = own.getBoundingClientRect(), u = { top: o.top, bottom: o.bottom };
+    var top = ctl.offsetHeight + 12, bottom = window.innerHeight - 12, room = bottom - top;
+    function add(r) {
+      var t = Math.min(u.top, r.top), b = Math.max(u.bottom, r.bottom);
+      if (b - t <= room) u = { top: t, bottom: b };
+    }
+    // First the most lit documents that fit in one window with the skill.
+    var docs = [].map.call(map.querySelectorAll('.ws-doc.on'), function (g) { return g.getBoundingClientRect(); });
+    var best = [], starts = [o.top];
+    for (var i = 0; i < docs.length; i++) starts.push(docs[i].top);
+    for (i = 0; i < starts.length; i++) {
+      var s = starts[i];
+      if (s > o.top || o.bottom - s > room) continue;
+      var inn = docs.filter(function (d) { return d.top >= s && d.bottom <= s + room; });
+      if (inn.length > best.length) best = inn;
+    }
+    best.forEach(add);
+    // Then the skills it calls, nearest first, while they still fit.
+    var mid = (o.top + o.bottom) / 2;
+    var lit = [].map.call(map.querySelectorAll('.ws-skill.on'), function (g) { return g.getBoundingClientRect(); });
+    lit.sort(function (a, b) { return Math.abs(a.top - mid) - Math.abs(b.top - mid); });
+    lit.forEach(add);
+    // Out of view: put it a little below the bar, so the room also sees what follows.
+    var pad = Math.min(40, Math.max(0, room - (u.bottom - u.top)));
+    if (u.top < top || u.bottom > bottom) window.scrollBy({ top: u.top - top - pad, behavior: 'smooth' });
+  }
+  // The hover script listens for ws-step and clears a pinned node, so the new step shows.
+  function go(d) { k += d; map.dispatchEvent(new CustomEvent('ws-step')); show(); reveal(); }
+  prev.addEventListener('click', function () { if (k > 0) go(-1); });
+  next.addEventListener('click', function () { if (k < n) go(1); });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
+    var t = ev.target && ev.target.tagName;
+    if (t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT') return;
+    var r = map.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > window.innerHeight) return;
+    if (ev.key === 'ArrowRight' && k < n) go(1);
+    else if (ev.key === 'ArrowLeft' && k > 0) go(-1);
+  });
+  ctl.hidden = false;
+  show();
+})();
+</script>
+<script id="hx-script">
+(function () {
+  function each(list, f) { for (var i = 0; i < list.length; i++) f(list[i]); }
+  var bar = document.getElementById('ws-ctl'), clears = [];
+  // Join the drawn lines of a name. A line that ends in a hyphen or a slash goes on with no space.
+  function label(n) {
+    var t = n.querySelectorAll('text'), s = '';
+    if (!t.length) return n.textContent.replace(/\s+/g, ' ').trim();
+    each(t, function (x) {
+      var w = x.textContent.replace(/\s+/g, ' ').trim();
+      if (w) s = !s ? w : /[-\/]$/.test(s) ? s + w : s + ' ' + w;
+    });
+    return s;
+  }
+  // Keep a focused node below the sticky step bar and inside the window.
+  function inView(n) {
+    var r = n.getBoundingClientRect(), top = 12, b = bar && !bar.hidden ? bar.getBoundingClientRect() : null;
+    // The bar covers the top of the window only while it is stuck there.
+    if (b && b.top < 1 && b.bottom > 0) top = b.bottom + 12;
+    if (r.top < top) window.scrollBy(0, r.top - top - 40);
+    else if (r.bottom > window.innerHeight - 12) window.scrollBy(0, r.bottom - window.innerHeight + 52);
+  }
+  each(document.querySelectorAll('svg[data-hx]'), function (svg) {
+    var nodes = svg.querySelectorAll('[data-node]'), edges = svg.querySelectorAll('[data-from]');
+    var parts = svg.querySelectorAll('[data-of]'), hover = null, focus = null, pin = null;
+    function paint() {
+      var id = hover || focus || pin, lit = {};
+      if (id) lit[id] = 1;
+      svg.classList.toggle('hx-active', !!id);
+      // A line drawn once for several skills names them all, with spaces between.
+      each(edges, function (e) {
+        var f = e.getAttribute('data-from').split(' '), t = e.getAttribute('data-to').split(' ');
+        var inF = f.indexOf(id) >= 0, inT = t.indexOf(id) >= 0;
+        each(inF ? t : inT ? f : [], function (k) { lit[k] = 1; });
+        e.classList.toggle('hx-on', inF || inT);
+      });
+      each(nodes, function (n) {
+        var k = n.getAttribute('data-node');
+        n.classList.toggle('hx-on', !!lit[k]);
+        n.classList.toggle('hx-cur', k === id);
+      });
+      each(parts, function (p) {
+        p.classList.toggle('hx-on', p.getAttribute('data-of').split(' ').some(function (k) { return lit[k]; }));
+      });
+    }
+    function key(ev) {
+      var n = ev.target.closest ? ev.target.closest('[data-node]') : null;
+      return n && svg.contains(n) ? n.getAttribute('data-node') : null;
+    }
+    each(nodes, function (n) {
+      n.setAttribute('tabindex', '0');
+      n.setAttribute('role', 'button');
+      n.setAttribute('aria-label', label(n) + '. Show only what it connects to.');
+      n.addEventListener('pointerenter', function (ev) { if (ev.pointerType !== 'touch') { hover = n.getAttribute('data-node'); paint(); } });
+      n.addEventListener('pointerleave', function (ev) { if (ev.pointerType !== 'touch') { hover = null; paint(); } });
+      // A click or a tap does not move the keyboard focus, so the view comes back when the pointer leaves.
+      n.addEventListener('mousedown', function (ev) { ev.preventDefault(); });
+    });
+    // A tap on a node keeps it lit. A tap on the same node or on empty space clears it.
+    svg.addEventListener('click', function (ev) { var k = key(ev); pin = k && k !== pin ? k : null; paint(); });
+    svg.addEventListener('focusin', function (ev) {
+      focus = key(ev); paint();
+      var n = ev.target.closest ? ev.target.closest('[data-node]') : null;
+      if (n) inView(n);
+    });
+    svg.addEventListener('focusout', function () { focus = null; paint(); });
+    svg.addEventListener('keydown', function (ev) {
+      var k = key(ev);
+      if (k && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); pin = k !== pin ? k : null; paint(); }
+    });
+    // Previous, Next or an arrow key changed the step: drop the pin and the focus view, so the step shows.
+    svg.addEventListener('ws-step', function () { pin = null; focus = null; paint(); });
+    clears.push(function (t) { if (!t || !svg.contains(t)) { pin = null; paint(); } });
+    // The nodes are the stops for Tab, not the diagram itself.
+    svg.setAttribute('tabindex', '-1');
+    svg.setAttribute('role', 'group');
+    svg.classList.add('hx-ready');
+  });
+  // A tap or a click outside a diagram clears its pin. Escape clears every pin, however it was set.
+  document.addEventListener('click', function (ev) { each(clears, function (c) { c(ev.target); }); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') each(clears, function (c) { c(null); }); });
+  each(document.querySelectorAll('.hx-hint'), function (h) { h.hidden = false; });
+})();
+</script>
+
+<p class="footer">Source: the skills repo github.com/mattpocock/skills at commit 5863806. Each arrow and each dashed line traces to a line in a SKILL.md file at that commit. Each asset, each file and each line of the file maps traces to a line in the skill files on the day-2 branch of the practice repo.</p>
+
+</main>
+</body>
+</html>

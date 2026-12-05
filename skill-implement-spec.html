@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skill card: implement-spec</title>
+<link rel="stylesheet" href="handout.css">
+<script src="zoom.js"></script>
+</head>
+<body>
+<main class="page">
+
+<header class="doc-head">
+  <p class="kicker">Skill card</p>
+  <h1>implement-spec</h1>
+  <ul class="meta">
+    <li>Learning outcome 5: Build attended and test-first, then run tickets unattended with implement-spec or a ticket loop.</li>
+  </ul>
+</header>
+
+<h2>The pain point</h2>
+<p>You run tickets one by one, by hand. Pocock, 5 Oct 2026, on the manual loop: "You're kind of acting like a for loop there. It's not really workable."</p>
+
+<h2>What the skill does</h2>
+<p>It reads the spec and its tickets as a task graph. It makes an integration branch and gives each ticket its own branch and worktree. A fresh implementer sub-agent builds each ticket in the background and a merger sub-agent merges each finished branch into the integration branch. It can open a draft pull request. Pocock, 5 Oct 2026: "an agent does the babysitting instead of a human".</p>
+
+<h2>When to skip it</h2>
+<ul>
+  <li>You want the same run every time. Pocock recommends a deterministic ticket loop script for most people, because "it's going to run the same way every time".</li>
+  <li>Your agent runs sub-agents one at a time. The skill is then only a slower implement.</li>
+</ul>
+
+<h2>Where the course uses it</h2>
+<ul>
+  <li>Day 2, 15:00, lab 4, run tickets unattended, part 1. On the implement-spec route you run the four seeded ready tickets and merge nothing.</li>
+</ul>
+
+</main>
+</body>
+</html>

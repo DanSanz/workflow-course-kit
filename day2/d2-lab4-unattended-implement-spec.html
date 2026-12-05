@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 4, run tickets unattended, the implement-spec route</title>
+<link rel="stylesheet" href="../handout.css">
+<script src="../zoom.js"></script>
+<script>
+/* Marks the page as script-enabled so the chooser shows. With scripts off, every variant stays visible. */
+document.documentElement.className += " js";
+</script>
+</head>
+<body>
+<main class="page">
+
+<header class="doc-head">
+  <p class="kicker">Day 2, the implement-spec route</p>
+  <h1>Lab 4, run tickets unattended</h1>
+  <ul class="meta">
+    <li>Length 61 minutes</li>
+  </ul>
+</header>
+
+<div class="done-check">
+  <p class="step-title">Why this lab, and what you end with</p>
+  <p>Building ready tickets one at a time by hand keeps you at the keyboard, so implement-spec builds the whole report pack spec while you do other work, with a fresh sub-agent and a worktree for each ticket. An agent can say a change works without running it, so you ask for evidence from before and after a change, and you fix the Day 1 bug from the test that already fails. The run stops before the merge, and you decide what happens to each result.</p>
+  <p>You end with the branch <code>report-pack</code> and its pull request body, a Before and an After in your lab 3 body, the Day 1 bug fixed on <code>fix/log-line</code> and six lines of notes.</p>
+</div>
+
+<form class="chooser" id="chooser" aria-label="Show only my agent and stack">
+  <fieldset>
+    <legend>Agent</legend>
+    <label><input type="radio" name="agent" value="both" checked> Both</label>
+    <label><input type="radio" name="agent" value="claude"> Claude Code</label>
+    <label><input type="radio" name="agent" value="copilot"> GitHub Copilot</label>
+  </fieldset>
+  <fieldset>
+    <legend>Stack</legend>
+    <label><input type="radio" name="stack" value="both" checked> Both</label>
+    <label><input type="radio" name="stack" value="python"> Python</label>
+    <label><input type="radio" name="stack" value="dotnet"> .NET</label>
+  </fieldset>
+</form>
+
+<h2>Goal</h2>
+<p>Start implement-spec on the report pack spec and leave it alone. Meanwhile write evidence, judge one pull request and fix the Day 1 bug. Then write triage notes on what it built.</p>
+
+<h2>Before you start</h2>
+<ul>
+  <li>Paths in this guide are relative to the root of your repo. Your kit sits beside it in <code>..\kit</code>, as on Day 1. Is your kit somewhere else? Change <code>..\kit</code> to its path.</li>
+  <li>Your repo at the end of lab 3, in PowerShell in its root, <code>..\lab3-pr-body.md</code> and the kit in <code>..\kit</code>. The run stops before the merge, and you merge nothing in this lab.</li>
+  <li>Route C keeps each pull request as a body file. Copilot Chat in VS Code only? The run needs an agent that starts sub-agents in the background. Watch a neighbour on your stack start one, do parts 2 and 3 yourself and write part 4 on their run. No Copilot line is tested.</li>
+</ul>
+
+<h2>Steps</h2>
+
+<h3 class="print-hide">Part 1, start the run, 9 minutes</h3>
+<ol class="steps">
+
+  <li>
+    <p class="step-title"><span class="print-only">Part 1, 9 minutes. </span>Put your repo on <code>main</code> and make a second working folder for parts 2 and 3.</p>
+    <p>The run works and merges in the folder you start it in, so parts 2 and 3 happen in a second folder. Run this in the repo folder.</p>
+    <pre class="cmd" data-copy="Command to paste into PowerShell"><code>git switch main; git status --short; git worktree add ..\lab4-work lab3-ticket</code></pre>
+    <p class="note">Status lists nothing, or files to leave as they are. Then <code>HEAD is now at</code> and your lab 3 commit. Being ahead of <code>upstream/main</code> is expected. Push nothing.</p>
+  </li>
+
+  <li>
+    <p class="step-title">Start the agent with settings that let it run with nobody at the keyboard.</p>
+    <p>These settings let the run edit files, run commands and write in <code>..</code>, the course folder above your repo, without stopping at a prompt.<span data-agent="copilot"> Copilot CLI: run <code data-copy="Command to paste into PowerShell">copilot --allow-all-tools</code> instead. It may run sub-agents one at a time, which is slower.</span></p>
+    <pre class="cmd" data-copy="Command to paste into PowerShell" data-agent="claude"><code>claude --permission-mode acceptEdits --allowedTools Bash PowerShell --add-dir ..</code></pre>
+    <p class="note">The agent starts in your repo folder.</p>
+  </li>
+
+  <li>
+    <p class="step-title">Start implement-spec on the spec, by its title, and answer only its questions.</p>
+    <p>It gives each ticket a fresh sub-agent in its own worktree, merges each into the branch <code>report-pack</code>, reviews it and writes its body with pr. You type only implement-spec. Its sub-agents start tdd by themselves, and the run ends with code-review.<span data-stack="dotnet"> .NET fails to build from a long path. Your clone in the course folder keeps worktree paths short. If asked where to put them, answer <code>..</code>, the course folder.</span></p>
+    <pre class="cmd" data-copy="Prompt to paste into the agent"><code>/implement-spec Build the spec "Report pack that can be sent on as it is" in our tracker, with its four tickets. Call the integration branch report-pack. Leave the folder ..\lab4-work as it is. Open no pull request and merge nothing into main. When every ticket is merged, write the pull request body for report-pack with the pr skill, with its Evidence section, and save it as ..\report-pack-pr-body.md. Both paths are from the root of this repo.</code></pre>
+    <p class="note">It reads the spec and four tickets and starts sub-agents. Answer any question or permission prompt it shows.</p>
+  </li>
+
+</ol>
+
+<h3 class="print-hide">Part 2, evidence, then one pull request to judge, 15 minutes</h3>
+<ol class="steps">
+
+  <li>
+    <p class="step-title"><span class="print-only">Part 2, 15 minutes. </span>In a second window, have pr write the Evidence of your lab 3 pull request.</p>
+    <p>Go to your repo folder, then run <code data-copy="Command to paste into PowerShell">cd ..\lab4-work</code> and work only there until part 4. Start the agent<span data-agent="claude"> with <code data-copy="Command to paste into PowerShell">claude --permission-mode acceptEdits --allowedTools Bash PowerShell --add-dir ..</code></span><span data-agent="copilot"> with <code data-copy="Command to paste into PowerShell">copilot</code>, or a New Chat in VS Code instead</span>, and send this.</p>
+    <pre class="cmd" data-copy="Prompt to paste into the agent"><code>/pr Write the Evidence section of the pull request for this branch against main, from a real run, with a Before and an After. Put it in the body file ..\lab3-pr-body.md in place of the Evidence section that is there now.</code></pre>
+    <p class="note">A Before and an After, each with real output. If not, send <code data-copy="Prompt to paste into the agent">Run them and paste the output.</code></p>
+  </li>
+
+  <li>
+    <p class="step-title">Read the change of one pull request that is not yours.</p>
+    <p>Type <code data-copy="Prompt to paste into the agent">/exit</code>. Routes A and B first run <code data-copy="Command to paste into PowerShell">gh pr edit lab3-ticket --body-file ..\lab3-pr-body.md</code>. Read the branch <code>pr/reject-mixed-employer-files</code> and never merge it. No access? Skip this.</p>
+    <pre class="cmd" data-copy="Command to paste into PowerShell"><code>git fetch upstream pr/reject-mixed-employer-files; git diff main...FETCH_HEAD</code></pre>
+    <p class="note">A new check with its tests, a fixture and a change to the member job. Press <code>q</code> to leave.</p>
+  </li>
+
+  <li>
+    <p class="step-title">Read its body, then write one sentence: does the evidence support the claim?</p>
+    <p>Open the body with <span data-stack="python"><code data-copy="Command to paste into PowerShell">notepad ..\kit\day2-bad-evidence-pr-python.md</code></span><span data-stack="dotnet"><code data-copy="Command to paste into PowerShell">notepad ..\kit\day2-bad-evidence-pr-dotnet.md</code></span>. Read the claim against the run output. Write your sentence in <code data-copy="Command to paste into PowerShell">notepad ..\lab4-notes.md</code> on a first line <code>Evidence:</code>. Choose Yes to create it.</p>
+  </li>
+
+</ol>
+
+<h3 class="print-hide">Part 3, fix the Day 1 bug from its failing test, 22 minutes</h3>
+<ol class="steps">
+
+  <li>
+    <p class="step-title"><span class="print-only">Part 3, 22 minutes. </span>Branch from your failing Day 1 test and hand it to diagnosing-bugs.</p>
+    <p>Run <code data-copy="Command to paste into PowerShell">git switch -c fix/log-line repro/log-line</code> and start the agent again the same way, and send this.</p>
+    <pre class="cmd" data-copy="Prompt to paste into the agent"><code>/diagnosing-bugs The test I added on the branch repro/log-line fails on this branch. It shows the log line bug from Day 1, and it is your feedback loop. Find the cause and fix it, so that the test passes and scripts\check.ps1 passes. Change no test. Commit the fix on this branch.</code></pre>
+    <p>If it reaches for <code>grep</code>, <code>curl</code> or bash, send <code data-copy="Prompt to paste into the agent">Use the test as the loop, and PowerShell.</code></p>
+    <p class="note">The cause, the test and check passing, and a commit. Undo any change to the test.</p>
+  </li>
+
+  <li>
+    <p class="step-title">Have pr write the body for the fix.</p>
+    <p>Its Evidence is the Day 1 test failing, then passing.</p>
+    <pre class="cmd" data-copy="Prompt to paste into the agent"><code>/pr Write the pull request body for this branch against main, with its Evidence section from a real run. Save it as ..\fix-pr-body.md.</code></pre>
+    <p class="note">Summary, Evidence and Merge Danger. On route C this is the pull request.</p>
+  </li>
+
+  <li>
+    <p class="step-title">Routes A and B: push the fix and open its pull request.</p>
+    <p>Type <code data-copy="Prompt to paste into the agent">/exit</code> first. Route C keeps the body file and skips this step.</p>
+    <pre class="cmd" data-copy="Command to paste into PowerShell"><code>git push -u origin fix/log-line; gh pr create --base main --title "Fix the log line bug from Day 1" --body-file ..\fix-pr-body.md</code></pre>
+    <p class="note">The last line is the address of your pull request.</p>
+  </li>
+
+</ol>
+
+<h3 class="print-hide">Part 4, read what the run built, 15 minutes</h3>
+<ol class="steps">
+
+  <li>
+    <p class="step-title"><span class="print-only">Part 4, 15 minutes. </span>Read what implement-spec built.</p>
+    <p>After the run, <code data-copy="Command to paste into PowerShell">git log --oneline main..report-pack</code> lists each ticket&#39;s commits. Read the body in <code data-copy="Command to paste into PowerShell">notepad ..\report-pack-pr-body.md</code>. Still running? Write your last notes line first.</p>
+  </li>
+
+  <li>
+    <p class="step-title">Routes A and B: open the integration pull request.</p>
+    <p>Route C keeps the branch and its body file, and skips this step.</p>
+    <pre class="cmd" data-copy="Command to paste into PowerShell"><code>git push -u origin report-pack; gh pr create --base main --head report-pack --title "Report pack that can be sent on as it is" --body-file ..\report-pack-pr-body.md</code></pre>
+    <p class="note">The last line is its address.</p>
+  </li>
+
+  <li>
+    <p class="step-title">Write your triage notes, and merge nothing.</p>
+    <p>Add lines <code>01:</code> to <code>04:</code>, one for each ticket: merge path, rework or new ticket, and why. Then add <code>Own tickets:</code> with a line on your morning tickets against the seeded four, by the room&#39;s definition of ready.</p>
+  </li>
+
+</ol>
+
+<h2>The artefact you leave in the repo</h2>
+<ul>
+  <li>An integration pull request, or <code>report-pack</code> and its body file. Nothing merged.</li>
+  <li>Evidence in <code>..\lab3-pr-body.md</code>. Notes in <code>..\lab4-notes.md</code>.</li>
+  <li>The bug fixed on <code>fix/log-line</code>, with a pull request or <code>..\fix-pr-body.md</code>.</li>
+</ul>
+
+<h2>Done check</h2>
+<div class="done-check">
+  <p>Run these in the second window, in <code>..\lab4-work</code>. Routes A and B also run <code data-copy="Command to paste into PowerShell">gh pr list</code>.</p>
+  <pre class="cmd" data-copy="Command to paste into PowerShell"><code>git log --oneline -1 report-pack; sls '\*\*(Before|After)' ..\lab3-pr-body.md | % Line; cat ..\lab4-notes.md</code></pre>
+  <pre class="cmd" data-copy="Command to paste into PowerShell"><code>powershell -ExecutionPolicy Bypass -File scripts\check.ps1; $LASTEXITCODE; Test-Path ..\report-pack-pr-body.md, ..\fix-pr-body.md</code></pre>
+  <p class="note">The last commit, the Before and After lines, six notes, then <code>0</code> and <code>True</code> twice.<span class="print-only"> Finished early? Stretch goals: <a href="d2-stretch-goals.html">d2-stretch-goals.html</a>.</span></p>
+</div>
+
+<p>When the trainer has seen your results, close the second window. In your repo folder run <code data-copy="Command to paste into PowerShell">git worktree remove ..\lab4-work</code>. Its branches stay.</p>
+
+<h2>If you are stuck</h2>
+<div class="stuck">
+  <ul>
+    <li>No spec or tickets? Before the run, with your route letter: <code data-copy="Command to paste into PowerShell">powershell -ExecutionPolicy Bypass -File ..\kit\load-backlog.ps1 -Route C -Day 2</code></li>
+    <li>No Day 1 test? Ask the trainer for the reference test, or give diagnosing-bugs the log line.</li>
+  </ul>
+</div>
+
+<div class="done-check">
+  <p class="step-title">Debrief</p>
+  <p>Answer these together as a room.</p>
+  <ul>
+    <li>Which tickets in your backlog would you let run with nobody at the keyboard?</li>
+    <li>Who in your team reads the evidence on a pull request before it merges: the developer, a tester or a reviewer?</li>
+    <li>Which bug in your own .NET estate has a failing test today, or could get one, so that an agent fixes it from that test?</li>
+    <li>What would your tracker, such as Jira or Azure DevOps, need before an unattended run could take tickets from it, such as a ready label and a check command?</li>
+  </ul>
+</div>
+
+<div class="done-check print-hide">
+  <p class="step-title">Finished early? Take a stretch goal.</p>
+  <p>The sheet <a id="stretch-link" href="d2-stretch-goals.html?lab=4">d2-stretch-goals.html</a> opens at the stretch goals for lab 4.</p>
+</div>
+
+</main>
+
+<script>
+/* Lets the learner hide the agent and the stack they do not use, and remembers the choice. */
+(function () {
+  var root = document.documentElement;
+  var key = "handout-choice";
+  var form = document.getElementById("chooser");
+  if (!form) { return; }
+  var all = ["claude", "copilot", "python", "dotnet"];
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(key)) || {}; } catch (e) { return {}; }
+  }
+  function save(c) {
+    try { localStorage.setItem(key, JSON.stringify(c)); } catch (e) { /* storage may be blocked */ }
+  }
+  /* A URL such as ?stack=python or ?agent=claude sets the starting choice. It wins over the stored choice. */
+  function param(name, values) {
+    var v = (new RegExp("[?&]" + name + "=([^&#]*)").exec(location.search) || [])[1];
+    return values.indexOf(v) < 0 ? null : v;
+  }
+  /* The stretch goals link carries the lab and the agent and stack the learner chose. */
+  function link(c) {
+    var a = document.getElementById("stretch-link");
+    if (!a) { return; }
+    var href = a.getAttribute("href").split("&")[0];
+    ["agent", "stack"].forEach(function (g) {
+      if (c[g] && c[g] !== "both") { href += "&" + g + "=" + c[g]; }
+    });
+    a.setAttribute("href", href);
+  }
+  function apply(c) {
+    all.forEach(function (n) { root.classList.remove("hide-" + n); });
+    if (c.agent && c.agent !== "both") { root.classList.add("hide-" + (c.agent === "claude" ? "copilot" : "claude")); }
+    if (c.stack && c.stack !== "both") { root.classList.add("hide-" + (c.stack === "python" ? "dotnet" : "python")); }
+    ["agent", "stack"].forEach(function (g) {
+      var v = c[g] || "both";
+      var el = form.querySelector('input[name="' + g + '"][value="' + v + '"]');
+      if (el) { el.checked = true; }
+    });
+    link(c);
+  }
+
+  var choice = load();
+  [["agent", ["claude", "copilot"]], ["stack", ["python", "dotnet"]]].forEach(function (p) {
+    var v = param(p[0], p[1]);
+    if (v) { choice[p[0]] = v; }
+  });
+  apply(choice);
+  form.addEventListener("change", function (e) {
+    choice[e.target.name] = e.target.value;
+    save(choice);
+    apply(choice);
+  });
+})();
+</script>
+</body>
+</html>

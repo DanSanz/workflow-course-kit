@@ -1,0 +1,67 @@
+{
+    "stack": "dotnet",
+    "day": 2,
+    "issues": [
+        {
+            "id": "MI-16",
+            "kind": "request",
+            "title": "List the members who have dropped off an employer's file",
+            "labels": [],
+            "body": "When someone drops off an employer's monthly file we only find out when the employer rings us. Give us a list, for each employer, of the members who have dropped off for good, with how many days it is since we last received a file with them on it. Keep it out of the ingest report. We want it as its own list.\n\nMel, Employer Relations"
+        },
+        {
+            "id": "MI-RP-00",
+            "kind": "spec",
+            "feature": "report-pack",
+            "title": "Report pack that can be sent on as it is",
+            "labels": [
+                "ready-for-agent"
+            ],
+            "body": "## Problem Statement\n\nThe job prints a pack of reports for each member file. Employer Relations send the pack on to the employer. Today four parts of it need work by hand first.\n\n- A cell of the CSV text that starts with `=`, `+`, `-` or `@` is run as a formula when the file is opened in a spreadsheet.\n- The age profile report leaves out a member whose date of birth cannot be read and does not say so. Its bands can add up to fewer members than the employer has.\n- The long service report gives two members who joined on the same day in the order they were first loaded, and it does not say how many members it lists.\n- The joiners report stops with an error when one member has a date joined that cannot be read.\n\n## Solution\n\nFour small changes, one for each report. After them the pack can be sent on as it is.\n\n- The CSV text is safe to open in a spreadsheet.\n- The age profile report ends with a line that counts the members it could not place.\n- The long service report has one fixed order and ends with a count.\n- The joiners report leaves out a member whose date joined cannot be read, and says how many it left out.\n\n## User Stories\n\n1. As an Employer Relations officer, I want a CSV cell that starts with `=`, `+` or `@` to open as text, so that a value from an employer file cannot run as a formula on my machine.\n2. As an Employer Relations officer, I want a negative number to stay a number in the CSV text, so that a spreadsheet can still add it up.\n3. As an Employer Relations officer, I want the age profile to count the members whose date of birth cannot be read, so that the lines add up to the number of members.\n4. As an Employer Relations officer, I want that count to be there when it is zero, so that the report has the same lines every month.\n5. As an Employer Relations officer, I want two members who joined on the same day to come out in the same order every time, so that I can compare this month's long service report with last month's.\n6. As an Employer Relations officer, I want the long service report to end with the number of members listed, so that I can quote it without counting lines.\n7. As an Employer Relations officer, I want the joiners report to carry on when one member has a date joined that cannot be read, so that one bad row does not hold up every welcome pack.\n8. As an Employer Relations officer, I want the joiners report to say how many members it left out, so that I know to ask the employer about them.\n9. As a developer, I want each change to leave the tests of today passing unchanged, so that the four changes can be reviewed and merged one at a time.\n\n## Implementation Decisions\n\n- There are four tickets, one for each report class. No ticket blocks another.\n- Each ticket changes one report class and the tests of that class, and nothing else.\n- `ReportCsv` puts an apostrophe in front of a cell that starts with `=`, `+` or `@`, and in front of a cell that starts with `-` and is not a number. A number may hold commas between thousands. The apostrophe goes in first, and the quoting rule then applies to the result.\n- `AgeProfileReport.For` ends with the line `unknown: <n>`. `AverageAge` does not change.\n- `LongServiceReport.For` orders members with the same date joined by member reference, and ends with the line `Total: <n>`.\n- `JoinersReport.For` leaves out a member whose date joined is not a DD/MM/YYYY date, and then ends with the line `Left out: <n>`. `JoinersReport.Csv` leaves the same members out and gains no line.\n- No class is added. The job does not change. No new package is needed.\n\n## Testing Decisions\n\n- A good test calls a report class with members held in memory and checks the text it returns, line by line. It does not look inside the class.\n- Each ticket tests its own report class, in the test class that report has today.\n- Each boundary gets a test on each side of it. Examples are a count of zero and a count of one, and a cell that starts with `-` and is a number and one that is not.\n- Prior art is the unit tests of each report class.\n- No existing test changes.\n\n## Out of Scope\n\n- The ingest report.\n- Any change to the job, the feed reader, the register or the stores.\n- Sending or exporting the pack.\n\n## Further Notes\n\n- The four tickets can be built in any order and at the same time."
+        },
+        {
+            "id": "MI-RP-01",
+            "kind": "ticket",
+            "feature": "report-pack",
+            "title": "CSV cells are safe to open in a spreadsheet",
+            "labels": [
+                "ready-for-agent",
+                "report-pack"
+            ],
+            "body": "## What to build\n\nEmployer Relations open our CSV text in a spreadsheet. A cell that starts with `=`, `+`, `-` or `@` is run as a formula there. `ReportCsv` writes such a cell with an apostrophe in front, so that the spreadsheet shows it as text. A negative number stays a number.\n\nThe tests go with the tests that `ReportCsv` has today.\n\n## Acceptance criteria\n\n- [ ] A cell that starts with `=`, `+` or `@` is written with an apostrophe in front. `ReportCsv.Line(\"=1+1\")` gives `'=1+1`.\n- [ ] A cell that starts with `-` and is not a number is written with an apostrophe in front. The cell `-cmd` is written as `'-cmd`.\n- [ ] A cell that starts with `-` and is a number gets no apostrophe. `-500.00` and `-1,250.00` are numbers.\n- [ ] The apostrophe goes in first, and the quoting rule then applies to the result. The cell `=SUM(A1,B1)` is written as `\"'=SUM(A1,B1)\"`.\n- [ ] The rule holds for `Line` and for every cell of `Table`, the header row too.\n- [ ] Every other cell is written as it is today.\n- [ ] Every test that exists today passes unchanged.\n\n## Blocked by\n\nNone (can start immediately)"
+        },
+        {
+            "id": "MI-RP-02",
+            "kind": "ticket",
+            "feature": "report-pack",
+            "title": "Age profile report counts members whose date of birth cannot be read",
+            "labels": [
+                "ready-for-agent",
+                "report-pack"
+            ],
+            "body": "## What to build\n\n`AgeProfileReport.For` leaves out a member whose date of birth cannot be read, and says nothing about it. So the bands can add up to fewer members than the employer has. The report gains a last line, `unknown`, with the number of those members.\n\nThe tests go with the tests that `AgeProfileReport` has today.\n\n## Acceptance criteria\n\n- [ ] The report ends with the line `unknown: <n>`, after the line for `65+`.\n- [ ] `<n>` is the number of members of the employer whose date of birth is not a DD/MM/YYYY date.\n- [ ] The line is there when the count is zero, as `unknown: 0`.\n- [ ] The counts of the six bands and of `unknown` add up to the number of members of the employer.\n- [ ] A member of another employer is never counted.\n- [ ] The six band lines do not change.\n- [ ] `AverageAge` gives the same answers as today.\n- [ ] Every test that exists today passes unchanged.\n\n## Blocked by\n\nNone (can start immediately)"
+        },
+        {
+            "id": "MI-RP-03",
+            "kind": "ticket",
+            "feature": "report-pack",
+            "title": "Long service report orders ties and ends with a count",
+            "labels": [
+                "ready-for-agent",
+                "report-pack"
+            ],
+            "body": "## What to build\n\n`LongServiceReport.For` lists members in order of date joined. Two members who joined on the same day come out in the order they were first loaded, so the report can differ between two stores that hold the same members. It also does not say how many members it lists. Ties are ordered by member reference, and the report ends with a count.\n\nThe tests go with the tests that `LongServiceReport` has today.\n\n## Acceptance criteria\n\n- [ ] Members are in order of date joined, earliest first, as today.\n- [ ] Members with the same date joined are in order of member reference, whatever order they were loaded in.\n- [ ] The report ends with the line `Total: <n>`, where `<n>` is the number of members listed.\n- [ ] With no member listed the report is its title line and the line `Total: 0`.\n- [ ] The line for each member does not change.\n- [ ] Every test that exists today passes unchanged.\n\n## Blocked by\n\nNone (can start immediately)"
+        },
+        {
+            "id": "MI-RP-04",
+            "kind": "ticket",
+            "feature": "report-pack",
+            "title": "Joiners report leaves out a member whose date joined cannot be read",
+            "labels": [
+                "ready-for-agent",
+                "report-pack"
+            ],
+            "body": "## What to build\n\n`JoinersReport` stops with an error when one member of the employer has a date joined that is not a DD/MM/YYYY date. Employer Relations then get no pack for that file. The report leaves that member out, lists the others and says in a last line how many it left out.\n\nThe tests go with the tests that `JoinersReport` has today.\n\n## Acceptance criteria\n\n- [ ] A member of the employer whose date joined is not a DD/MM/YYYY date is left out of `For` and of `Csv`. Neither raises an error.\n- [ ] When members are left out, `For` ends with the line `Left out: <n>`. With two left out the line is `Left out: 2`.\n- [ ] When no member is left out, `For` gives the same text as today.\n- [ ] `Csv` gains no line for the count.\n- [ ] A member of another employer is never counted.\n- [ ] The other lines and their order do not change.\n- [ ] Every test that exists today passes unchanged.\n\n## Blocked by\n\nNone (can start immediately)"
+        }
+    ]
+}

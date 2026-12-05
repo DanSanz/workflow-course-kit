@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skill card: handoff</title>
+<link rel="stylesheet" href="handout.css">
+<script src="zoom.js"></script>
+</head>
+<body>
+<main class="page">
+
+<header class="doc-head">
+  <p class="kicker">Skill card</p>
+  <h1>handoff</h1>
+  <ul class="meta">
+    <li>Learning outcome 5: Build attended and test-first, then run tickets unattended with implement-spec or a ticket loop.</li>
+  </ul>
+</header>
+
+<h2>The pain point</h2>
+<p>Context fills up, and the agent gives worse answers. Pocock, 21 May 2026: "as your conversation develops, you're going to get dumber and dumber and dumber responses from the agent".</p>
+
+<h2>What the skill does</h2>
+<p>It writes a handoff document in the temp folder of the operating system, not in the workspace. That is <code>%TEMP%</code> on Windows. The document must hold a part named suggested skills. Pocock, 21 May 2026, reading the skill: "so a fresh agent can continue the work".</p>
+
+<h2>When to skip it</h2>
+<ul>
+  <li>You are working one long problem such as debugging. Pocock compacts for that and accepts a sediment of summaries.</li>
+  <li>The conversation has just been turned into a spec and tickets. On 18 Nov 2026 Pocock said "I've started using compact a lot more" and called compacting at that point "so so safe. It's almost free." He added that the automatic compact is still "a little bit dodgy".</li>
+</ul>
+
+<h2>Where the course uses it</h2>
+<ul>
+  <li>Day 2, 13:15, lab 3, one ticket test first, part 3. You choose between clear, compact and hand off, hand off with a purpose for the next session, and start a second fresh session from the file.</li>
+</ul>
+
+</main>
+</body>
+</html>
